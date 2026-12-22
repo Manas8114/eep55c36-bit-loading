@@ -1,4 +1,0 @@
-method_vs_reference,paired_cases,mean_bit_difference,mean_bit_difference_ci95_low,mean_bit_difference_ci95_high,mean_violation_risk_difference,mean_violation_risk_difference_ci95_low,mean_violation_risk_difference_ci95_high,method_only_violations,reference_only_violations
-crc_smooth_margin_vs_cvar_greedy_q99,1000,2.838,2.772968840535469,2.9030311594645313,0.066,0.047433333322550564,0.08456666667744944,80,14
-crc_smooth_margin_vs_smooth_5pct_margin,1000,-0.743,-0.7700978163927142,-0.7159021836072857,-0.05,-0.06351512703079992,-0.03648487296920008,0,50
-cvar_greedy_q99_vs_smooth_5pct_margin,1000,-3.581,-3.6444654987527234,-3.5175345012472765,-0.116,-0.13716987468063982,-0.0948301253193602,7,123

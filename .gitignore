@@ -32,3 +32,15 @@ papers/
 
 # Smoke-run outputs are regenerated in seconds; only final results are committed
 results/smoke/
+
+# Local AI config, internal notes, and redundant snapshots
+.claude/
+docs/interview_notes.md
+docs/progress.md
+docs/screenshots/
+PROJECT_MASTER_CONTEXT.md
+PROJECT_FILE_MAP.md
+PROJECT_RESEARCH_ROADMAP.md
+FINAL_INDEPENDENT_RESEARCH_AUDIT.md
+results/frozen_synthetic_study_v1/
+results/frozen_synthetic_study_v2/
