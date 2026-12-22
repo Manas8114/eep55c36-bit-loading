@@ -1,0 +1,28 @@
+{
+  "cohort": "validation",
+  "seeds": [
+    4000,
+    4001
+  ],
+  "cases": 2,
+  "tones": 6,
+  "rho": 10.0,
+  "energy_budget": 60.0,
+  "pilots": 20,
+  "bmax": 4,
+  "posterior_scenarios": 32,
+  "exact_small_benchmark": false,
+  "milp_benchmark": true,
+  "solver_time_limit_seconds": 60.0,
+  "cvar_confidence": 0.99,
+  "posterior_channel_noise_treatment": "channel posterior uses plug-in variance_hat; noise variance is sampled separately",
+  "noise_color_db": 0.0,
+  "true_delay_decay": 2.0,
+  "posterior_assumed_delay_decay": 2.0,
+  "gap_db": 9.8,
+  "gap_linear": 9.549925860214362,
+  "scenario_seed_rule": "100000 + channel seed",
+  "python": "3.13.15 (tags/v3.13.15:4061bc4, Aug  5 2026, 13:05:39) [MSC v.1944 64 bit (AMD64)]",
+  "numpy": "2.5.4",
+  "platform": "Windows-11-10.0.26200-SP0"
+}

@@ -1,0 +1,4 @@
+method,frames,over_budget_cases,over_budget_rate,mean_bits,mean_overspend_pct,max_overspend_pct,allocation_agreement_rate,median_scan_ms,median_heap_ms,median_speedup
+plugin,290,0,0.0,5120,0.0,0.0,1,15.900350000265462,1.2025500000163447,13.145675511897807
+fixed_5pct,290,0,0.0,5050,0.0,0.0,1,15.756449999571487,1.195900000311667,13.053492304685447
+synthetic_envelope_16pct,290,0,0.0,4882,0.0,0.0,1,15.12035000087053,1.1434999996708939,13.025912137287126

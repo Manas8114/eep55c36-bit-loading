@@ -1,0 +1,33 @@
+{
+  "roles": {
+    "dichasus-0c53": "train",
+    "dichasus-0c54": "calibration",
+    "dichasus-0c56": "validation",
+    "dichasus-0c55": "test",
+    "dichasus-0c57": "test",
+    "dichasus-0c58": "test",
+    "dichasus-0c59": "test",
+    "dichasus-0c5a": "test",
+    "dichasus-0c5b": "test",
+    "dichasus-0c5c": "test"
+  },
+  "campaign_count": 1,
+  "campaign_id": "dichasus_0c5x_outdoor_campus_single_campaign",
+  "train_source_for_budget_and_shift_threshold": "dichasus-0c53 frames 20\u201399",
+  "calibration_recording": "dichasus-0c54",
+  "validation_recording": "dichasus-0c56",
+  "heldout_test_recordings": [
+    "dichasus-0c55",
+    "dichasus-0c57",
+    "dichasus-0c58",
+    "dichasus-0c59",
+    "dichasus-0c5a",
+    "dichasus-0c5b",
+    "dichasus-0c5c"
+  ],
+  "within_campaign_warning": "All recording roles are within one campaign; no campaign-level generalization claim.",
+  "causality": "Each frame t estimate uses only CSI indices less than t; first 20 frames are warm-up.",
+  "budget": 328503.079298064,
+  "budget_selection": "median training gain profile on 0c53, target 5 bits/tone",
+  "shift_threshold": 6.414092988967896
+}

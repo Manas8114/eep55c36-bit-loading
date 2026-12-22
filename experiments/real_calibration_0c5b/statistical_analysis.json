@@ -1,0 +1,330 @@
+{
+  "autocorrelation_note": "frames are time-ordered and dependent; AR(1) effective sample sizes are rough diagnostics only; moving-block bootstrap intervals are descriptive within this single recording, not independent-session uncertainty",
+  "block_length_sensitivity": {
+    "static_B": {
+      "plugin": {
+        "10": {
+          "blocks": 8,
+          "rate_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "25": {
+          "blocks": 4,
+          "rate_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "50": {
+          "blocks": 2,
+          "rate_ci": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "fixed_5pct": {
+        "10": {
+          "blocks": 8,
+          "rate_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "25": {
+          "blocks": 4,
+          "rate_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "50": {
+          "blocks": 2,
+          "rate_ci": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "fixed_16pct": {
+        "10": {
+          "blocks": 8,
+          "rate_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "25": {
+          "blocks": 4,
+          "rate_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "50": {
+          "blocks": 2,
+          "rate_ci": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "empirical_calibrated": {
+        "10": {
+          "blocks": 8,
+          "rate_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "25": {
+          "blocks": 4,
+          "rate_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "50": {
+          "blocks": 2,
+          "rate_ci": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "moving_B_to_C": {
+      "plugin": {
+        "10": {
+          "blocks": 15,
+          "rate_ci": [
+            0.013333333333333334,
+            0.06
+          ]
+        },
+        "25": {
+          "blocks": 6,
+          "rate_ci": [
+            0.006711409395973154,
+            0.06040268456375839
+          ]
+        },
+        "50": {
+          "blocks": 3,
+          "rate_ci": [
+            0.0,
+            0.06
+          ]
+        }
+      },
+      "fixed_5pct": {
+        "10": {
+          "blocks": 15,
+          "rate_ci": [
+            0.013333333333333334,
+            0.06
+          ]
+        },
+        "25": {
+          "blocks": 6,
+          "rate_ci": [
+            0.006711409395973154,
+            0.06040268456375839
+          ]
+        },
+        "50": {
+          "blocks": 3,
+          "rate_ci": [
+            0.0,
+            0.06
+          ]
+        }
+      },
+      "fixed_16pct": {
+        "10": {
+          "blocks": 15,
+          "rate_ci": [
+            0.013333333333333334,
+            0.06
+          ]
+        },
+        "25": {
+          "blocks": 6,
+          "rate_ci": [
+            0.006711409395973154,
+            0.06040268456375839
+          ]
+        },
+        "50": {
+          "blocks": 3,
+          "rate_ci": [
+            0.0,
+            0.06
+          ]
+        }
+      },
+      "empirical_calibrated": {
+        "10": {
+          "blocks": 15,
+          "rate_ci": [
+            0.013333333333333334,
+            0.06
+          ]
+        },
+        "25": {
+          "blocks": 6,
+          "rate_ci": [
+            0.006711409395973154,
+            0.06040268456375839
+          ]
+        },
+        "50": {
+          "blocks": 3,
+          "rate_ci": [
+            0.0,
+            0.06
+          ]
+        }
+      }
+    },
+    "static_C": {
+      "plugin": {
+        "10": {
+          "blocks": 74,
+          "rate_ci": [
+            0.0013513513513513514,
+            0.028696449596956754
+          ]
+        },
+        "25": {
+          "blocks": 30,
+          "rate_ci": [
+            0.001366120218579235,
+            0.028028137484501905
+          ]
+        },
+        "50": {
+          "blocks": 15,
+          "rate_ci": [
+            0.0,
+            0.028
+          ]
+        }
+      },
+      "fixed_5pct": {
+        "10": {
+          "blocks": 74,
+          "rate_ci": [
+            0.0013513513513513514,
+            0.028696449596956754
+          ]
+        },
+        "25": {
+          "blocks": 30,
+          "rate_ci": [
+            0.001366120218579235,
+            0.028028137484501905
+          ]
+        },
+        "50": {
+          "blocks": 15,
+          "rate_ci": [
+            0.0,
+            0.028
+          ]
+        }
+      },
+      "fixed_16pct": {
+        "10": {
+          "blocks": 74,
+          "rate_ci": [
+            0.0013513513513513514,
+            0.028696449596956754
+          ]
+        },
+        "25": {
+          "blocks": 30,
+          "rate_ci": [
+            0.001366120218579235,
+            0.028028137484501905
+          ]
+        },
+        "50": {
+          "blocks": 15,
+          "rate_ci": [
+            0.0,
+            0.028
+          ]
+        }
+      },
+      "empirical_calibrated": {
+        "10": {
+          "blocks": 74,
+          "rate_ci": [
+            0.0013513513513513514,
+            0.028696449596956754
+          ]
+        },
+        "25": {
+          "blocks": 30,
+          "rate_ci": [
+            0.001366120218579235,
+            0.028028137484501905
+          ]
+        },
+        "50": {
+          "blocks": 15,
+          "rate_ci": [
+            0.0,
+            0.028
+          ]
+        }
+      }
+    }
+  },
+  "dependence_by_phase": {
+    "static_B": {
+      "frames": 330,
+      "lag1_autocorrelation_mean_antenna0_power": 0.9360447559471198,
+      "rough_ar1_effective_n": 10.901210043114794
+    },
+    "moving_B_to_C": {
+      "frames": 149,
+      "lag1_autocorrelation_mean_antenna0_power": 0.9344654706521415,
+      "rough_ar1_effective_n": 5.0477224954235504
+    },
+    "static_C": {
+      "frames": 732,
+      "lag1_autocorrelation_mean_antenna0_power": 0.6478409347084418,
+      "rough_ar1_effective_n": 156.4352665137734
+    }
+  },
+  "bootstrap_replicates": 2000,
+  "empirical_error_bound_from_validation": 6.58962869644165,
+  "prediction_bound_coverage_by_phase": [
+    {
+      "phase": "static_B",
+      "frames": 310,
+      "validation_derived_p90_error_bound": 6.58962869644165,
+      "coverage": 0.8870967741935484
+    },
+    {
+      "phase": "moving_B_to_C",
+      "frames": 149,
+      "validation_derived_p90_error_bound": 6.58962869644165,
+      "coverage": 0.7114093959731543
+    },
+    {
+      "phase": "static_C",
+      "frames": 732,
+      "validation_derived_p90_error_bound": 6.58962869644165,
+      "coverage": 0.8510928961748634
+    }
+  ],
+  "independent_sessions": 1,
+  "generalisation_to_independent_sessions": "not established",
+  "empirical_margin": 0.0,
+  "calibration_confidence_bounds": "reported for reference only; binomial independence assumption is violated by temporal dependence"
+}

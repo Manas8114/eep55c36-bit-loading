@@ -1,0 +1,68 @@
+{
+  "study_id": "dichasus_0c5x_recording_aware_bitloading_v1",
+  "source_spec": "../../experiments/real_calibration_0c5b/spec.json",
+  "source_directory": "../../data/dichasus",
+  "campaign_id": "dichasus_0c5x_outdoor_campus_single_campaign",
+  "license": "CC BY 4.0",
+  "antenna_index_for_allocation": 0,
+  "tones": 1024,
+  "gap_db": 9.8,
+  "bmax": 15,
+  "warmup_frames": 20,
+  "policy_evaluation_stride": 5,
+  "history_windows": [
+    5,
+    20,
+    50
+  ],
+  "ewma_alphas": [
+    0.1,
+    0.3
+  ],
+  "calibration_risk_targets": [
+    0.01,
+    0.05,
+    0.1
+  ],
+  "policy_margins": [
+    0.0,
+    0.05,
+    0.16
+  ],
+  "bootstrap_block_lengths": [
+    5,
+    10,
+    20,
+    25,
+    50
+  ],
+  "bootstrap_replicates": 2000,
+  "seed": 20261219,
+  "budget_selection": {
+    "recording_id": "dichasus-0c53",
+    "frames": "initial calibration/training only",
+    "target_bits_per_tone": 5.0
+  },
+  "recording_roles": {
+    "train": [
+      "dichasus-0c53"
+    ],
+    "calibration": [
+      "dichasus-0c54"
+    ],
+    "validation": [
+      "dichasus-0c56"
+    ],
+    "test": [
+      "dichasus-0c55",
+      "dichasus-0c57",
+      "dichasus-0c58",
+      "dichasus-0c59",
+      "dichasus-0c5a",
+      "dichasus-0c5b",
+      "dichasus-0c5c"
+    ]
+  },
+  "role_warning": "All local records belong to one DICHASUS 0c5x campaign; recording holdouts are not independent campaign holdouts. Prespecified roles and per-record summaries are descriptive; no leave-one-recording-out or independent-population inference is claimed.",
+  "energy_interpretation": "CSI/SNR-derived energy-model proxy; not physical RF transmit energy"
+}

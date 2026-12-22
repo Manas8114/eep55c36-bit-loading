@@ -1,0 +1,6 @@
+# Tested with Python 3.14.3 on Windows 11 (submitted results) and Python 3.13.18 on Ubuntu 24.04.
+# Exact versions used to produce the submitted results.
+numpy==2.5.3
+matplotlib==3.11.2
+pytest==9.1.1
+scipy>=1.11  # MILP benchmark and exact-binomial simultaneous margin calibration

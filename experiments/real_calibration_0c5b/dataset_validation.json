@@ -1,0 +1,32 @@
+{
+  "source_file": "C:\\Users\\msgok\\OneDrive\\Desktop\\Project\\research 09-11\\eep55c36-bit-loading-main\\data\\dichasus\\dichasus-0c5b.tfrecords",
+  "source_bytes": 318046141,
+  "source_sha256": "263d0a77696727c9ff973090d2c74e085dc34171876c1eeb05533eb5ebe3d082",
+  "spec_sha256": "499a9468992a7ecd5712c7fa9c079e37297038f0c717db36275a10aa57a8cc52",
+  "dataset_id": "dichasus-0c5x",
+  "carrier_hz": 1272000000,
+  "bandwidth_hz": 50000000.0,
+  "record_count": 1211,
+  "valid_records": 1211,
+  "exact_duplicate_csi_records": 0,
+  "missing_or_malformed_records": [],
+  "features_per_record": {
+    "feature:csi": 1211,
+    "feature:stddev-gnss": 1211,
+    "feature:snr": 1211,
+    "feature:pos-gnss": 1211,
+    "feature:cfo": 1211,
+    "feature:time": 1211
+  },
+  "csi_shapes": {
+    "(32, 1024, 2)": 1211
+  },
+  "timestamp_min_s": 1616.1839599609375,
+  "timestamp_max_s": 1696.6800537109375,
+  "timestamp_strictly_increasing": false,
+  "metadata_warnings": [
+    "The GNSS coordinates in this dataset may be inaccurate (several meters of drift), regardless of the reported standard deviations. They are suitable for visualization purposes, but not for localization experiments.",
+    "In particular, do not rely on the GNSS height coordinate, it is inaccurate. You can assume a constant transmitter height of 543.21m above sea level."
+  ],
+  "checksum_validation": "all TFRecord length and payload CRC32C checks passed"
+}

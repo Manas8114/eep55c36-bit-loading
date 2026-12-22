@@ -1,0 +1,21 @@
+{
+  "dataset": "DICHASUS dichasus-0c53.tfrecords",
+  "license": "CC BY 4.0",
+  "record_count": 310,
+  "static_transmitter_position": "A",
+  "measurement_duration_seconds": 26.4,
+  "antenna_index": 0,
+  "subcarriers": 1024,
+  "training_snapshots": 20,
+  "evaluation_snapshots": 290,
+  "noise_variance_proxy": 0.6139112710952759,
+  "energy_budget": 240076.58862304693,
+  "target_bits_per_tone_for_budget_selection": 5.0,
+  "limitations": [
+    "CSI snapshots are not transmitted pilot and noise-only observations.",
+    "20 adjacent snapshots estimate a quasi-static channel; they are temporally dependent.",
+    "Per-antenna reported SNR is converted into one scalar noise-variance proxy.",
+    "No independent calibration set; the 5% and 16% margins are imported comparators, not measured-data calibrated.",
+    "Measured risk is descriptive for this short static-position recording, with no binomial population guarantee."
+  ]
+}

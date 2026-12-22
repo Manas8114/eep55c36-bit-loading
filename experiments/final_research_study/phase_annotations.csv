@@ -1,0 +1,15 @@
+recording_id,phase,start_frame,end_frame_inclusive,frames,boundary_method,boundary_uncertainty
+dichasus-0c53,static_A,0,309,310,dataset recording description,recording-level phase only; no within-file boundary inferred
+dichasus-0c54,static_A_repeat,0,512,513,dataset recording description,recording-level phase only; no within-file boundary inferred
+dichasus-0c55,transition_A_to_B,0,232,233,dataset recording description,recording-level phase only; no within-file boundary inferred
+dichasus-0c56,static_B,0,496,497,dataset recording description,recording-level phase only; no within-file boundary inferred
+dichasus-0c57,transition_B_to_A,0,540,541,dataset recording description,recording-level phase only; no within-file boundary inferred
+dichasus-0c58,static_A_after_B,0,388,389,dataset recording description,recording-level phase only; no within-file boundary inferred
+dichasus-0c59,transition_A_to_B_repeat,0,354,355,dataset recording description,recording-level phase only; no within-file boundary inferred
+dichasus-0c5a,static_B_repeat,0,354,355,dataset recording description,recording-level phase only; no within-file boundary inferred
+dichasus-0c5b,static_start,0,329,330,"21-frame GNSS median, 0.25m from start for 10 frames",approximate; GNSS drift may be several metres
+dichasus-0c5b,movement,330,478,149,"21-frame GNSS median, 0.25m from start/end for 10 frames",approximate; channel/SNR considered diagnostically
+dichasus-0c5b,static_end,479,1210,732,"21-frame GNSS median, 0.25m from end for 10 frames",approximate; GNSS drift may be several metres
+dichasus-0c5c,static_start,0,372,373,"21-frame GNSS median, 0.25m from start for 10 frames",approximate; GNSS drift may be several metres
+dichasus-0c5c,movement,373,502,130,"21-frame GNSS median, 0.25m from start/end for 10 frames",approximate; channel/SNR considered diagnostically
+dichasus-0c5c,static_end,503,1222,720,"21-frame GNSS median, 0.25m from end for 10 frames",approximate; GNSS drift may be several metres

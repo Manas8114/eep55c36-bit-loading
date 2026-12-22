@@ -1,0 +1,155 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,subcaption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\title{A Recording-Aware Evaluation of Greedy Discrete Bit Loading on DICHASUS CSI Traces}
+\author{Inderjeet Singh Sukhmani \and Manas Sharma}
+\date{Research manuscript draft --- December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We evaluate a standard greedy integer bit-loading rule and a binary-heap implementation on synthetic channels and measured channel-state information (CSI). For a separable discrete energy model, we prove that repeated selection of the least-cost eligible bit increment maximizes the number of loaded bits. The heap changes the selector data structure and has complexity $O(N+B\log N)$, compared with $O(NB)$ for a linear scan over $B$ increments. In a recording-aware analysis, 5,627 frames were decoded from the 10 locally available recordings; the copied specification lists 18, with eight unavailable locally. All ten recordings belong to one measurement campaign, and source-hash and record checks were saved. The tested scan and heap outputs agreed in 50 saved profile checks; 20 small brute-force checks had no failures. On measured-derived timing profiles, setup-inclusive median heap speed-up was 4.97$\times$ at 64 tones, 6.62$\times$ at 256, 6.24$\times$ at 512, and 7.79$\times$ at 1,024 tones; very small workloads could be slower. A CSI/SNR-derived energy proxy produced held-out violation frequencies of 0.756--4.912\% over 794 sampled frames across seven held-out recordings. Temporal dependence, approximate phase labels, one campaign, and the absence of controlled pilot and independent noise-only observations limit interpretation. These are proxy results, not physical RF-energy measurements or population risk guarantees. The contribution is an auditable engineering evaluation and measured-trace study; the heap and risk-calibration ideas are not claimed as new algorithms.
+\end{abstract}
+
+\section{Introduction}
+Discrete multitone systems adapt the integer modulation order on each tone to channel conditions and a total resource budget. The classical marginal-cost approach adds one bit at a time to the tone with the lowest current incremental energy, as in established DMT loading methods \citep{campello1999,vo2015}. Repeated minimum selection can be implemented with a full scan or a priority queue. This work compares those implementations and extends the evaluation to channel-sounder CSI traces.
+
+The paper has one narrow question: \emph{does a heap implementation preserve the tested allocation order of the scan reference while reducing runtime on the workloads considered, and what does a recording-aware CSI/SNR proxy evaluation show about transfer across available recordings?} It does not propose a new bit-loading theorem, a new robust allocator, or a physical energy calibration method. Prior work already studies bit loading under imperfect CSI and outage constraints \citep{ye2006,muhammad2009,liu2008,bockelmann2010,wu2021}.
+
+Contributions are limited to: (i) a proof for the stated separable nominal objective; (ii) an implementation-level scan/heap comparison with an ablation and boundary audit; (iii) validation and descriptive evaluation of ten local DICHASUS records with recording identities and chronology preserved; and (iv) an explicit audit of the statistical limits of CSI/SNR-derived proxy calibration. The heap is a standard data-structure change. The measured study covers one campaign and should be read as an engineering evaluation, not independent campaign validation.
+
+\section{Related work and novelty}
+Greedy discrete loading is established. Campello's DMT method and subsequent loading literature use discrete marginal costs and study efficient allocation; later work develops low-complexity algorithms for spectral-compatibility constraints \citep{campello1999,vo2015}. The heap here does not alter that allocation principle. Earlier engineering and scholarly work also considers CSI error, delay, and outage-aware loading \citep{ye2006,muhammad2009,liu2008,bockelmann2010}.
+
+Chance-constrained and distributionally robust wireless allocation use explicit channel uncertainty models and convert reliability constraints into optimization constraints \citep{wu2021}. CVaR is a standard tail-risk tool, including in wireless stochastic allocation \citep{yaylali2024}. Conformal risk control targets expected monotone losses under its sampling assumptions \citep{angelopoulos2024}; conformal time-series work treats dependence as a central issue rather than assuming ordinary exchangeability \citep{zaffran2022,prinzhorn2024}. The current DICHASUS analysis does not implement these papers' guarantees. It uses descriptive block resampling and a nominal iid screen that is not valid for adjacent frames.
+
+Table~\ref{tab:prior} summarizes a small, targeted set of primary sources. The literature search used title/keyword queries spanning bit loading, imperfect CSI, robust/chance-constrained allocation, CVaR, conformal risk control, and time-series calibration; source records and open papers were checked where available. This is a scoped review, not a database-complete systematic review. It cannot establish that no unlocated prior work exists.
+
+\begin{table*}[t]
+\centering\small
+\caption{Selected related work and distinction from this study.}
+\label{tab:prior}
+\begin{tabular}{p{2.8cm}p{2.7cm}p{2.4cm}p{2.4cm}p{2.6cm}}
+\toprule
+Work & Objective/method & Assumptions/guarantee & Data/evaluation & Difference here \\
+\midrule
+Campello (1999) \citep{campello1999} & Practical DMT discrete bit loading using marginal costs & Stated DMT model; allocation method & Analytical/engineering evaluation & Baseline principle; heap is a selector implementation only \\
+Vo et al. (2015) \citep{vo2015} & Low-complexity discrete loading with spectral compatibility & Interference-free OFDM, total-power and spectral constraints & Analysis and simulation & Different initialization/constraints; no novelty claim for heap \\
+Ye et al. (2006) \citep{ye2006} & Adaptive OFDM with noisy/delayed CSI & Statistical channel and error model & Simulation, spectral efficiency & Our traces are descriptive CSI/SNR proxies and do not measure BER \\
+Liu and Mathar (2008) \citep{liu2008} & Bit loading with channel-estimation uncertainty & Soft estimates and CRLB-based uncertainty treatment & OFDM simulations & Establishes imperfect-CSI loading as prior work \\
+Wu et al. (2021) \citep{wu2021} & Chance and distributionally robust V2X allocation & Moment/support uncertainty sets and QoS model & Simulation & No such ambiguity set or QoS guarantee is used here \\
+Angelopoulos et al. (2024) \citep{angelopoulos2024} & Conformal control of monotone expected loss & Exchangeability/sampling conditions & ML tasks & Adjacent CSI frames do not meet the assumed independent/exchangeable setup here \\
+Zaffran et al. (2022); Prinzhorn et al. (2024) \citep{zaffran2022,prinzhorn2024} & Adaptive/decomposition-based conformal methods for time series & Method-specific dependence assumptions & Time-series simulation and real cases & Our block diagnostics are descriptive; no conformal method is claimed \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{System model and optimality}
+For $N$ tones, integer bits $b_i\in\{0,\ldots,b_{\max}\}$, positive gain $g_i$, gap $\Gamma>0$, and budget $E_{\max}\geq0$, the model is
+\begin{align}
+\max_{b_1,\ldots,b_N} \quad & \sum_{i=1}^{N}b_i \\
+\text{subject to} \quad & E(\mathbf b;\mathbf g)=\sum_{i=1}^{N}\frac{\Gamma}{g_i}(2^{b_i}-1)\leq E_{\max}.
+\end{align}
+The cost of increment $k$ on tone $i$, moving from $k-1$ to $k$ bits, is $c_{i,k}=(\Gamma/g_i)2^{k-1}$. It is positive and strictly increases with $k$ for each tone. The study uses $\Gamma=10^{9.8/10}$ and $b_{\max}=15$ in the measured experiments. Gains and budgets are normalized model quantities. In measured-data experiments, the evaluation quantity is a CSI/SNR-derived proxy; it is not joules or measured transmitter power.
+
+\paragraph{Greedy optimality.} Form the multiset of all eligible increments $\mathcal C=\{c_{i,k}: i=1,\ldots,N, k=1,\ldots,b_{\max}\}$, sorted as $c_{(1)}\leq c_{(2)}\leq\cdots$. Each per-tone sequence is increasing, so whenever an increment $c_{i,k}$ is among the first $B$ sorted elements, all of its predecessors $c_{i,1},\ldots,c_{i,k-1}$ are no larger and can be included first (ties can be resolved in index order). Thus the first $B$ globally cheapest increments form a feasible prefix allocation and have minimum energy among all allocations containing $B$ bits. If their cumulative cost is at most $E_{\max}$, that allocation is feasible. If the next cost makes the sum exceed the budget, no allocation with $B+1$ increments can be feasible because every such allocation has energy at least the sum of the $B+1$ smallest increments. Therefore repeated selection of the cheapest currently eligible increment gives the maximum feasible total bit count, with the per-tone cap enforced by removing saturated tones. This proof assumes separable energy, positive gains and gap, finite nonnegative budget, discrete increments with nondecreasing per-tone marginal costs, and no coupled constraints. It does not apply directly to crosstalk, coupled tones, risk constraints, correlated scenario costs, or a different objective.
+
+\section{Algorithms and numerical behavior}
+The scan recomputes the cheapest eligible tone using NumPy argmin for each increment: $O(NB)$ selection work. The heap stores $(c_i,i)$ pairs. Heap construction is $O(N)$; each increment performs a root replacement or pop in $O(\log N)$, for total complexity $T_{\mathrm{heap}}=O(N+B\log N)$ and $O(N)$ memory, compared with $T_{\mathrm{scan}}=O(NB)$. Setup is included in the measured runtime comparisons. Both use the same gap/g initialization, doubling update, budget comparison and lowest-index tie rule. The Python-list scan is an implementation-style ablation. The threshold method uses vectorized bisection and a boundary completion pass; it is a separate approximate floating-point implementation and can differ at exact cost boundaries.
+
+Under exact arithmetic, scan and heap implement the same sequence: the heap root is the global minimum of the set scanned by argmin, and after selecting tone $i$, both replace its cost by twice the old cost and use the same index tie order. By induction the choice sequence is identical. In binary64, this statement concerns identical implementation operations, not equivalence to an exact-rational oracle for every boundary input. The repository's tie check records 23 one-bit discrepancies from its rational boundary oracle; an independent oracle using exact rational values of the binary64 inputs found 23 one-bit scan/oracle disagreements and no scan/heap allocation mismatches over 85 stress cases. Across those 85 cases, exact-rational evaluation found 24 tiny over-budget outcomes. The maximum absolute excess was approximately $4.6566\times10^{-11}$ at a budget of approximately 838,835 (relative excess about $5.6\times10^{-17}$). These are constructed numerical boundary cases, not meaningful physical RF-energy overruns. The current implementations retain the original binary64 stopping rule and do not apply a conservative outward-rounded feasibility check; strict feasibility is therefore not certified for every representable input. No evidence indicates a multi-bit or practically material overbuy in these tests. A conservative outward-rounded feasibility check would be appropriate if a strict numerical safety contract is required.
+
+\section{Data and measurement processing}
+The copied DICHASUS 0c5x specification describes 18 recordings. Ten files (0c53--0c5c) are local and were decoded; 0c5d--0c64 are unavailable locally. The source record is CC BY 4.0 \citep{dichasus}. A network/DNS restriction prevented acquisition of the missing files, so no substitutes were used. All 10 records belong to one outdoor-campus campaign; recording count is not campaign count.
+
+Each local TFRecord was validated by CRC and decoded; the saved inventory records counts, CSI shape, finite fields and file SHA256. Every CSI tensor has 32 receive antennas, 1,024 subcarriers and real/imaginary components. Raw timestamps are nonmonotone; frames were stable-sorted within each recording only. Channel history never crosses file boundaries. Source description and cautious trajectory information inform phase labels; GNSS drift is several metres, so some mixed-recording boundaries are approximate. The allocator uses antenna 0, not spatial combining.
+
+The measured sounder provides complex CSI, reported SNR, CFO, timestamps and GNSS metadata. It does not provide controlled transmitted pilot samples plus independent noise-only observations required to validate the synthetic estimator. For 0c5b, a scalar noise proxy is derived from channel power and reported SNR. For the final study, antenna-0 gain estimates use prior CSI averages and a prior SNR-derived noise proxy, with a debiasing term. Allocation is scored against the current measured CSI/SNR-derived gain proxy. This is a model-derived evaluation quantity, not independently measured noise or RF energy.
+
+\begin{table}[t]
+\centering\small
+\caption{Local DICHASUS recording counts from the verified inventory.}
+\label{tab:data}
+\begin{tabular}{lr@{\quad}lr}
+\toprule
+Record & Frames & Record & Frames \\
+\midrule
+0c53 & 310 & 0c54 & 513 \\
+0c55 & 233 & 0c56 & 497 \\
+0c57 & 541 & 0c58 & 389 \\
+0c59 & 355 & 0c5a & 355 \\
+0c5b & 1,211 & 0c5c & 1,223 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Experimental design}
+Synthetic experiments use the project's fixed-seed Gaussian finite-tap generator, noisy averaged unit pilots and independent noise-only observations; they are simulations, not DICHASUS observations. Separate heuristic, CRC, simultaneous-binomial and SNR-envelope runners use distinct calibration/evaluation seed ranges. A 51-candidate Bonferroni-adjusted one-sided exact-binomial screen has its stated familywise scope only for iid calibration cases from the same declared synthetic distribution. The CRC formula targets marginal expected bounded loss over random exchangeable calibration sets and a future case; it is not conditional on one realized set. Synthetic findings do not transfer to measured traces.
+
+In the final recording study, the budget was selected using the 0c53 training recording to target five bits per tone. File roles were 0c53 train, 0c54 calibration, 0c56 validation, and 0c55/0c57--0c5c test. The roles are disjoint by file but share one campaign. Estimators at frame $t$ use only prior CSI/SNR frames from that same recording. The rolling/equally weighted policies update using prior-frame outcomes in the test stream; these are causal online descriptive policies, not fixed policies calibrated on independent test data. Full policy evaluation is sampled every fifth frame after updating causal state every frame. This yields 794 scored frames and 26,996 policy-frame rows across 34 policies.
+
+Uncertainty summaries include lag-one correlation, rough AR(1) effective-sample diagnostics and a non-overlapping block bootstrap sensitivity analysis. These quantities are descriptive. A block bootstrap does not create independent campaigns and depends on stationarity/mixing assumptions not established here. Binomial confidence bounds are not used as measured-data guarantees. Calibration selection on 0c54 evaluates seven margins and a nominal iid screen; its best-bit candidate selection is post-selection and the iid assumption is invalid for adjacent CSI frames. The dependence-aware status is therefore ``insufficient independent recordings.''
+
+\section{Results}
+\subsection{Data integrity and allocator agreement}
+The final study decoded 5,627 valid records from the 10 local recordings. Counts match the official record point counts. The source hashes and data checks are in \texttt{dataset\_provenance.json} and \texttt{dataset\_inventory.csv}. Scan and heap agreed on 30 saved measured-profile checks plus 20 small random four-tone cases (50/50); brute-force checks reported zero failures in 20 small instances. This validates the tested cases, not all floating-point inputs.
+
+\subsection{Runtime}
+Timing rows compare identical measured-derived gain profiles and budgets and include setup; each row uses three repeats. The execution environment recorded during manuscript preparation was Python 3.13.15, NumPy 2.5.4, SciPy 1.18.1, Matplotlib 3.11.1, Windows 11 build 26200, and 24 logical CPUs. The processor is exposed as Intel64 Family 6 Model 198 Stepping 2; no commercial CPU model name was available in the saved run metadata. Each method received one unmeasured warm-up invocation, followed by three measurements using Python's \texttt{time.perf\_counter}; allocator setup is included. Because the complete machine identity was not frozen alongside the benchmark CSV, exact ratios remain specific to this run and implementation and are not portable performance constants. Median heap/NumPy-scan speed-up by tone count was 4.97$\times$ for 64, 6.62$\times$ for 256, 6.24$\times$ for 512, and 7.79$\times$ for 1,024 tones. Across workloads the observed ratio ranged from 0.08$\times$ to 16.76$\times$. Low-increment budgets can be slower because heap setup and Python overhead are not amortized. These measurements are machine-specific; earlier synthetic 13--14$\times$ results use a different experiment and are not pooled with these values.
+
+\begin{figure}[t]
+\centering\includegraphics[width=.95\linewidth]{figures/fig2_runtime_speedup.pdf}
+\caption{Measured-derived scan/heap timing ratios from saved runtime rows. Each point is one recorded workload timing row; diamonds mark medians. A ratio below one means the heap was slower. Setup is included.}
+\label{fig:runtime}
+\end{figure}
+
+\subsection{Measured trace behavior}
+The original 0c53 probe uses 20 adjacent sounder snapshots to estimate antenna-0 channel and a scalar reported-SNR noise proxy, then scores the remaining 290 frames. It observed zero proxy-budget violations for plug-in, fixed 5\%, and imported 16\% margins; mean bit totals were 5,120, 5,050, and 4,882, respectively. All scan/heap comparisons agreed. This is a short static-A trace, not a pilot/noise-reference calibration.
+
+The original 0c5b run sorted timestamps within the file and labeled 330 static-B, 149 movement, and 732 static-C frames using GNSS trajectory rules. Its empirical rule selected 0\% from an 80-frame static-B calibration subset. On held-out B, movement, and C portions, plug-in/empirical violations were 0/80, 5/149, and 9/732. Fixed 16\% produced the same violation counts, lower mean excess (movement 10.66\% vs 12.99\%; C 14.43\% vs 20.23\%), and fewer bits. Lag-one power dependence and the stated rough effective sample diagnostics indicate that these frame counts are not independent trials. Validation-derived error-bound coverage was 71.1\% on movement and 85.1\% on static C, consistent with transfer weakness in that one trace.
+
+The final multi-recording policy table contains 34 policies and 794 sampled held-out frames per policy over seven test recordings. Observed proxy violation frequencies range from 6/794 (0.756\%) to 39/794 (4.912\%). The lowest-rate families share the same six violating frames, so the frequency differences are limited; mean excess and bits vary more. For trailing-50 fixed margins, mean proxy excess averaged over all frames is 1.64--1.96\% with 4,814--5,037 mean bits. The 0\% change-reset comparator has 31.20\% mean excess with 6,318 mean bits. This is a within-campaign descriptive trade-off. The current selector still chooses maximum mean bits subject to a nominal violation-frequency screen; severity is reported but not directly optimized. A generally better severity/yield selection rule is not established.
+
+\begin{figure}[t]
+\centering\includegraphics[width=.95\linewidth]{figures/fig3_proxy_risk_yield.pdf}
+\caption{Held-out CSI/SNR proxy violation frequency, mean allocated bits and mean excess across all frames. Each point is one of 34 policies. The observations are dependent and from one campaign; the plot is descriptive.}
+\label{fig:risk}
+\end{figure}
+
+\begin{figure}[t]
+\centering\includegraphics[width=.95\linewidth]{figures/fig4_0c5b_phase_transfer.pdf}
+\caption{0c5b plug-in and fixed-16\% proxy results by annotated phase. Phase boundaries are approximate and the policy comparison is not physical-energy validation.}
+\label{fig:phases}
+\end{figure}
+
+\subsection{Calibration and robust optimization}
+On 0c54, the final study's 463 scored frames included 6 proxy violations at 0\% margin (1.30\%) and 4 at 10\% (0.86\%). The nominal iid screen selected 0\% for the 5\% and 10\% targets; the dependence-aware selection returned insufficient independent recordings. The screen does not estimate an independent-frame measured risk guarantee. The empirical-history CVaR spot check used 32 preceding CSI scenarios per sampled test frame and is an exploratory finite-scenario comparator; it has no coverage or unknown-distribution guarantee. The older synthetic CVaR branch-and-bound/MILP experiments are separate evidence and use different objectives and data.
+
+\begin{figure}[t]
+\centering\includegraphics[width=.95\linewidth]{figures/fig1_recording_inventory.pdf}
+\caption{The 18 records named by the copied specification, with official point counts; blue records were locally decoded, gray records were unavailable.}
+\label{fig:inventory}
+\end{figure}
+
+\section{Discussion}
+The mathematical problem is well-defined and the greedy argument is valid under its separability and monotone-marginal assumptions. The heap is a faithful tested implementation of the scan reference and has the expected asymptotic selector advantage. Practical speed-up depends on budget, tone count, setup, interpreter/NumPy overhead and hardware; it is not universal.
+
+The measured study adds reproducible, source-identified CSI-trace evidence across ten files, but only one acquisition campaign. It supports descriptive comparisons across source-described positions/movement, not independent population inference. The 0c53 and 0c5b analyses use proxies derived from measured CSI and reported SNR. The system does not have known transmitter power, measured receiver noise-only samples, controlled pilots, RF chain calibration, or physical energy units. The reported overspends therefore concern the stated model proxy only.
+
+Risk and calibration literature already exists. This work does not introduce a new risk-control theorem, and the final measured calibration data do not satisfy the iid/exchangeability assumptions needed for nominal binomial or conformal guarantees. The block bootstrap is a sensitivity summary, not a cure for campaign dependence. The main value is reproducible engineering evaluation and transparent evidence boundaries.
+
+\section{Limitations}
+The most important limits are: (1) one DICHASUS campaign, with adjacent dependent frames; (2) eight specification-listed records unavailable in the environment; (3) no controlled pilot or independent noise-only observations; (4) scalar SNR-derived noise proxies and no physical RF-energy validation; (5) approximate GNSS-based phase boundaries in mixed recordings; (6) machine-specific timing with three repeats in the final measured-workload runner; (7) finite boundary tests showing one-bit float/rational differences and tiny strict-feasibility excesses; (8) no demonstrated formal calibration guarantee for measured traces; and (9) a scoped rather than exhaustive literature review. A systematic, independently screened literature review and independent campaign acquisition are needed before stronger novelty or generalization claims.
+
+\section{Conclusion}
+For the stated separable model, the least-marginal-cost greedy allocation is optimal under exact arithmetic; the scan and heap agreed on all 50 tested measured-derived profiles, and the 20 small brute-force checks had no failures. Setup-inclusive median speed-ups were 4.97$\times$, 6.62$\times$, 6.24$\times$, and 7.79$\times$ at 64, 256, 512, and 1,024 tones, respectively, in this benchmark. The study also documents within-campaign CSI/SNR proxy variation and why the available calibration evidence is insufficient for formal real-channel risk claims. These findings do not establish physical energy compliance or independent-campaign generalisation. The strongest appropriate format at present is an applied engineering paper or master's dissertation chapter, not a novelty-led wireless optimization journal paper. Stronger research claims require controlled measurement references, several independent campaigns, a dependence-valid calibration design, and a more complete prior-work review.
+
+\section*{Data and code availability}
+The study scripts, configuration, local-record hashes, result CSV/JSON files, figure sources and generated dashboard are in the project repository under \texttt{experiments/final\_research\_study/}. The public DICHASUS record is identified by DOI 10.18419/DARUS-2186 and licensed CC BY 4.0. Missing recordings were not substituted. The local environment used Python 3.13.15, NumPy 2.5.4, SciPy 1.18.1 and Matplotlib 3.11.1; the repository requirements pin/differentiate some versions, so bitwise and timing reproduction across environments is not claimed.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

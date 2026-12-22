@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discrete Bit Loading — Project Guide &amp; Research Improvements</title>
+<style>
+:root { color-scheme: light; }
+body { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+       background: #f6f7f9; color: #222; margin: 0; line-height: 1.55; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 32px 28px 80px; }
+h1 { font-size: 26px; margin: 0 0 4px; }
+h2 { font-size: 21px; margin: 42px 0 12px; padding-bottom: 6px; border-bottom: 2px solid #dde3ea; }
+h3 { font-size: 16px; margin: 26px 0 8px; }
+p.sub { color: #666; font-size: 14px; margin: 0 0 24px; }
+.card { background: #fff; border: 1px solid #e2e6ec; border-radius: 10px; padding: 18px 20px; margin: 14px 0; }
+.card svg, .chart { width: 100%; height: auto; }
+.toc { font-size: 13.5px; color: #333; background: #eef2f7; border: 1px solid #dbe3ec;
+      border-radius: 10px; padding: 12px 18px; margin: 18px 0; }
+.toc a { color: #274b78; text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+table { border-collapse: collapse; font-size: 13.5px; width: 100%; }
+th, td { border: 1px solid #d8dee6; padding: 7px 10px; text-align: left; vertical-align: top; }
+th { background: #eef2f7; font-weight: 600; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.good { color: #1a7f37; font-weight: 600; }
+.warn { color: #9a6700; font-weight: 600; }
+.bad  { color: #b42318; font-weight: 600; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px;
+       background: #eef1f5; padding: 1px 5px; border-radius: 4px; }
+pre { background: #1e2430; color: #dbe4f0; padding: 14px 16px; border-radius: 8px;
+      font-size: 12.5px; overflow-x: auto; line-height: 1.5; }
+pre code { background: none; padding: 0; color: inherit; }
+.tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .4px;
+       padding: 2px 9px; border-radius: 20px; margin-right: 6px; vertical-align: 1px; }
+.tag.orig { background: #dbeafe; color: #1e4e8c; }
+.tag.new  { background: #d7f2e0; color: #14683a; }
+.note { font-size: 12.5px; color: #777; margin-top: 8px; }
+.kpi { display: flex; gap: 14px; flex-wrap: wrap; margin: 14px 0; }
+.kpi .box { flex: 1 1 200px; background: #fff; border: 1px solid #e2e6ec; border-radius: 10px;
+           padding: 14px 16px; }
+.kpi .big { font-size: 24px; font-weight: 700; color: #1e4e8c; }
+.kpi .lab { font-size: 12.5px; color: #666; }
+.legend { font-size: 12.5px; color: #555; margin: 6px 0 0; }
+footer { margin-top: 56px; font-size: 12.5px; color: #888; border-top: 1px solid #dde3ea; padding-top: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Discrete Bit Loading for DMT — Guide &amp; Research Improvements</h1>
+<p class="sub">EEP55C36 Track D · Campello (1999) reproduction · + two additions: pooled debiased channel estimate and threshold (parallel water-filling) allocator · Read top-to-bottom; all numbers are measured, not estimates.</p>
+
+<div class="toc">
+<b>Contents</b> &nbsp;·&nbsp;
+<a href="#s1">1 · What &amp; why</a> ·
+<a href="#s2">2 · Worked example by hand</a> ·
+<a href="#s3">3 · Project architecture</a> ·
+<a href="#s4">4 · The original work (what the repo already proves)</a> ·
+<a href="#s5">5 · Improvement 1 — debiased estimator</a> ·
+<a href="#s6">6 · Improvement 2 — threshold allocator</a> ·
+<a href="#s7">7 · Decision table: which method when</a> ·
+<a href="#s8">8 · Use cases</a> ·
+<a href="#s9">9 · What this did to the research</a>
+</div>
+
+<div class="kpi">
+<div class="box"><div class="big">1,186</div><div class="lab">allocation runs, 100% identical between scan and heap (original result)</div></div>
+<div class="box"><div class="big">8.9% → 1.5%</div><div class="lab">calibration overspend at 20 pilots, before/after pooled debiasing <span class="tag new">new</span></div></div>
+<div class="box"><div class="big">64</div><div class="lab">new test checks (40+20+1+3 parametrised) on top of the 348 original <span class="tag new">new</span></div></div>
+<div class="box"><div class="big">1.5–1.7×</div><div class="lab">threshold beats the heap at N = 4096–16384 (VM timings) <span class="tag new">new</span></div></div>
+</div>
+
+<!-- ============================================================ 1 -->
+<h2 id="s1">1 · What this project is, in one picture</h2>
+<p>DMT (the modulation behind DSL / G.fast / VDSL) splits one wide channel into N narrow <b>tones</b>. A tone with a good signal-to-noise ratio can carry more bits cheaply; a noisy one should carry few. <b>Bit loading</b> decides exactly how many bits each tone gets, so the total rate is maximised under one total-energy budget. Each extra bit on a tone costs <i>twice</i> the energy of the previous one, so the problem is: buy the cheapest bits first, stop when the budget runs out.</p>
+
+<p>This repository (i) reproduces the classic greedy “scan” algorithm from Campello’s 1999 paper, (ii) replaces its selection step with a priority queue (heap) and measures the difference, and — the two additions we just made — (iii) fixes a real channel-estimation bias and (iv) adds a third, fully vectorised “threshold” method that wins at large N.</p>
+
+<figure class="card">
+<svg viewBox="0 0 920 210" role="img" aria-label="DMT concept diagram">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5a6b82"/>
+    </marker>
+  </defs>
+  <!-- left: stream + splitter -->
+  <rect x="14" y="70" width="120" height="44" rx="8" fill="#eef2f7" stroke="#b9c6d8"/>
+  <text x="74" y="90" text-anchor="middle" font-size="13" font-weight="700" fill="#33415c">Data stream</text>
+  <text x="74" y="105" text-anchor="middle" font-size="11" fill="#5a6b82">bits to send</text>
+  <line x1="134" y1="92" x2="168" y2="92" stroke="#5a6b82" stroke-width="1.6" marker-end="url(#arr)"/>
+  <polygon points="168,72 214,92 168,112" fill="#dbeafe" stroke="#8faddc"/>
+  <text x="191" y="132" text-anchor="middle" font-size="10.5" fill="#5a6b82">split into N tones</text>
+  <!-- channel block -->
+  <rect x="236" y="34" width="180" height="118" rx="8" fill="#f7f9fc" stroke="#c9d4e2"/>
+  <text x="326" y="54" text-anchor="middle" font-size="12.5" font-weight="700" fill="#33415c">Channel (frequency response)</text>
+  <polyline points="248,138 268,130 288,136 308,112 328,124 348,86 368,98 388,70 404,78"
+            fill="none" stroke="#274b78" stroke-width="2"/>
+  <text x="326" y="146" text-anchor="middle" font-size="10.5" fill="#5a6b82">tone gain gᵢ differs a lot</text>
+  <line x1="416" y1="92" x2="450" y2="92" stroke="#5a6b82" stroke-width="1.6" marker-end="url(#arr)"/>
+  <!-- bit loading box -->
+  <rect x="450" y="40" width="200" height="104" rx="8" fill="#d7f2e0" stroke="#79c99c"/>
+  <text x="550" y="62" text-anchor="middle" font-size="13" font-weight="700" fill="#14683a">Bit loading (this project)</text>
+  <text x="550" y="82" text-anchor="middle" font-size="11" fill="#14683a">give each tone bᵢ bits</text>
+  <text x="550" y="98" text-anchor="middle" font-size="11" fill="#14683a">s.t. Σ eᵢ(bᵢ) ≤ E_max</text>
+  <text x="550" y="116" text-anchor="middle" font-size="10.5" fill="#3d7a5b">scan · heap · threshold (new)</text>
+  <line x1="650" y1="92" x2="684" y2="92" stroke="#5a6b82" stroke-width="1.6" marker-end="url(#arr)"/>
+  <!-- output -->
+  <rect x="684" y="52" width="150" height="80" rx="8" fill="#eef2f7" stroke="#b9c6d8"/>
+  <text x="759" y="78" text-anchor="middle" font-size="12" font-weight="700" fill="#33415c">Max total bits B</text>
+  <text x="759" y="96" text-anchor="middle" font-size="10.5" fill="#5a6b82">= throughput</text>
+  <text x="759" y="112" text-anchor="middle" font-size="10.5" fill="#5a6b82">within one energy budget</text>
+</svg>
+</figure>
+
+<p>Key formula (everything follows from it): the energy for b bits on tone i is
+<code>eᵢ(b) = (Γ/gᵢ)·(2ᵇ − 1)</code>, so the marginal cost of one more bit is
+<code>Δᵢ(b) = (Γ/gᵢ)·2ᵇ</code> — it <b>doubles after every bit</b>. That doubling is what makes “cheapest first” provably optimal for this model (independent tones, separable costs).</p>
+
+<!-- ============================================================ 2 -->
+<h2 id="s2">2 · Worked example by hand (3 tones, budget 10)</h2>
+<div class="card">
+<p>Let Γ/g values be <b>0.5, 2, 8</b> for tones A, B, C and budget E<sub>max</sub> = 10. The cost of each successive bit on a tone doubles:</p>
+<pre><code>
+         bit 1    bit 2    bit 3    bit 4
+  tone A:  0.5     1.0     2.0     4.0
+  tone B:  2.0     4.0     8.0    16.0
+  tone C:  8.0    16.0    32.0    64.0
+
+  Greedy "buy the cheapest next bit":
+   0.5 (A, rem 9.5) → 1.0 (A, rem 8.5) → 2.0 (A, rem 6.5) → 4.0 (A, rem 2.5)
+   → 4.0 (B, rem 2.5) → next is 8.0 &gt; 2.5 → stop.
+   Result: A = 4 bits, B = 1 bit, C = 0 bits.  Total 5 bits, energy 9.5 ≤ 10.
+</code></pre>
+<p>Now the same decision under the three selection strategies:</p>
+<ul>
+<li><span class="tag orig">scan</span> At <i>each</i> of the 5 steps above, scan all 3 tones to find the cheapest → 5 × 3 = 15 comparisons. In general: <b>O(N · B)</b>.</li>
+<li><span class="tag orig">heap</span> Keep the 5 candidate costs in a small priority queue; pop the cheapest, push its doubled successor → <b>O(N + B log N)</b> (same 5 purchases, cheaper lookups).</li>
+<li><span class="tag new">threshold</span> No per-bit loop at all. Guess a threshold θ, count how many bits have cost ≤ θ (one vectorised pass), and binary-search θ so total energy = 10. This time: θ lands just above 4.0 → “every increment costing ≤ 4” = {0.5, 1, 2, 4, 4} → 5 bits, same allocation. <b>~30 passes, independent of B</b>.</li>
+</ul>
+<p>All three buy the <i>same set of bits</i> — the only question the experiments answer is <b>how fast each finds them</b>. And the debiased-estimator improvement (next major section) fixes the case where <b>g is not known but estimated</b>, which is always the real-world case.</p>
+</div>
+
+<!-- ============================================================ 3 -->
+<h2 id="s3">3 · Project architecture (the diagram of everything)</h2>
+<p>Blue boxes are the original, submitted pipeline (untouched). Green and orange boxes are the two improvements added this session. <code>run_improvements.py</code> exercises the new pieces without changing any original result.</p>
+<figure class="card">
+<svg viewBox="0 0 940 470" role="img" aria-label="Project pipeline diagram">
+  <defs>
+    <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5a6b82"/>
+    </marker>
+  </defs>
+  <!-- lane backgrounds -->
+  <rect x="10" y="10"  width="920" height="230" rx="10" fill="#f0f5fb" stroke="#c9d8ec"/>
+  <text x="26" y="34" font-size="12" font-weight="700" fill="#1e4e8c">ORIGINAL PIPELINE  (run_experiments.py → results/final/ → report.pdf)</text>
+  <rect x="10" y="252" width="448" height="205" rx="10" fill="#eefaf1" stroke="#a9dcbf"/>
+  <text x="26" y="276" font-size="12" font-weight="700" fill="#14683a">IMPROVEMENT 1  src/data.py + 64 checks</text>
+  <rect x="474" y="252" width="456" height="205" rx="10" fill="#fdf5ec" stroke="#f0cfa0"/>
+  <text x="490" y="276" font-size="12" font-weight="700" fill="#8a5a00">IMPROVEMENT 2  src/threshold.py + tests + driver</text>
+
+  <!-- original lane: row 1 -->
+  <g font-size="11.5">
+  <rect x="30" y="52" width="150" height="46" rx="7" fill="#fff" stroke="#8faddc"/>
+  <text x="105" y="71" text-anchor="middle" font-weight="700">src/data.py</text>
+  <text x="105" y="86" text-anchor="middle">synthetic 8-tap channel</text>
+  <text x="105" y="99" text-anchor="middle">g_true, g_hat (naive)</text>
+  <line x1="180" y1="75" x2="212" y2="75" stroke="#5a6b82" marker-end="url(#a2)"/>
+  <rect x="212" y="44" width="150" height="62" rx="7" fill="#fff" stroke="#8faddc"/>
+  <text x="287" y="62" text-anchor="middle" font-weight="700">src/baseline.py</text>
+  <text x="287" y="77" text-anchor="middle">allocate_scan</text>
+  <text x="287" y="92" text-anchor="middle">O(N·B) · np.argmin</text>
+  <line x1="287" y1="106" x2="287" y2="122" stroke="#5a6b82" marker-end="url(#a2)"/>
+  <rect x="212" y="122" width="150" height="52" rx="7" fill="#fff" stroke="#8faddc"/>
+  <text x="287" y="141" text-anchor="middle" font-weight="700">src/modified.py</text>
+  <text x="287" y="156" text-anchor="middle">heap · list-scan (ablation)</text>
+  <line x1="362" y1="148" x2="394" y2="148" stroke="#5a6b82" marker-end="url(#a2)"/>
+  <rect x="394" y="120" width="150" height="52" rx="7" fill="#fff" stroke="#8faddc"/>
+  <text x="469" y="139" text-anchor="middle" font-weight="700">src/metrics.py</text>
+  <text x="469" y="154" text-anchor="middle">energy, violation, 95% CIs</text>
+  <line x1="544" y1="146" x2="576" y2="146" stroke="#5a6b82" marker-end="url(#a2)"/>
+  <rect x="576" y="44" width="160" height="62" rx="7" fill="#fff" stroke="#8faddc"/>
+  <text x="656" y="62" text-anchor="middle" font-weight="700">run_experiments.py</text>
+  <text x="656" y="77" text-anchor="middle">validation → main → scaling</text>
+  <text x="656" y="92" text-anchor="middle">→ budget / calibration / ties</text>
+  <line x1="736" y1="75" x2="768" y2="75" stroke="#5a6b82" marker-end="url(#a2)"/>
+  <rect x="768" y="44" width="140" height="62" rx="7" fill="#fff" stroke="#8faddc"/>
+  <text x="838" y="62" text-anchor="middle" font-weight="700">report/ + results/</text>
+  <text x="838" y="77" text-anchor="middle">summary.csv, fig1–5,</text>
+  <text x="838" y="92" text-anchor="middle">report.pdf (v1.0)</text>
+  </g>
+
+  <!-- original lane: seeds row -->
+  <g font-size="11.5">
+  <rect x="30" y="160" width="150" height="58" rx="7" fill="#fff" stroke="#c9d8ec"/>
+  <text x="105" y="178" text-anchor="middle" font-weight="700">seed discipline</text>
+  <text x="105" y="193" text-anchor="middle">dev 0–19</text>
+  <text x="105" y="207" text-anchor="middle">val 100–119 · test 1000–1029</text>
+  <line x1="180" y1="189" x2="212" y2="189" stroke="#9aa7b8" stroke-dasharray="4 3" marker-end="url(#a2)"/>
+  <rect x="212" y="196" width="332" height="52" rx="7" fill="#fff" stroke="#c9d8ec"/>
+  <text x="378" y="214" text-anchor="middle" font-weight="700">348 pytest checks (correctness, optimality vs exhaustive,</text>
+  <text x="378" y="230" text-anchor="middle">monotonicity, ties, limits) — 100% allocation agreement, scan vs heap</text>
+
+  <rect x="576" y="180" width="160" height="62" rx="7" fill="#fff" stroke="#8faddc"/>
+  <text x="656" y="198" text-anchor="middle" font-weight="700">configs/final.json</text>
+  <text x="656" y="213" text-anchor="middle">Γ = 9.8 dB · bmax = 15 · ρ = 40</text>
+  <text x="656" y="228" text-anchor="middle">8 taps · 20 pilots · 30 test cases</text>
+  <line x1="736" y1="211" x2="768" y2="211" stroke="#5a6b82" marker-end="url(#a2)"/>
+  <rect x="768" y="184" width="140" height="54" rx="7" fill="#fff" stroke="#c9d8ec"/>
+  <text x="838" y="203" text-anchor="middle" font-weight="700">key finding v1</text>
+  <text x="838" y="218" text-anchor="middle">calibration overspends</text>
+  <text x="838" y="233" text-anchor="middle">+8.9% at 20 pilots</text>
+  </g>
+
+  <!-- improvement 1 (green) -->
+  <g font-size="11.5">
+  <rect x="30" y="292" width="190" height="72" rx="7" fill="#fff" stroke="#79c99c"/>
+  <text x="125" y="310" text-anchor="middle" font-weight="700">g_hat_deb (per-tone)</text>
+  <text x="125" y="326" text-anchor="middle">(|ĥ|² − σ̂ᵢ²/P)/σ̂ᵢ²</text>
+  <text x="125" y="341" text-anchor="middle" fill="#8a5a00">fixes mean bias only</text>
+  <text x="125" y="355" text-anchor="middle" fill="#8a5a00">8.9% → 7.3%</text>
+  <line x1="220" y1="328" x2="252" y2="328" stroke="#5a6b82" marker-end="url(#a2)"/>
+  <rect x="252" y="292" width="190" height="72" rx="7" fill="#fff" stroke="#79c99c"/>
+  <text x="347" y="310" text-anchor="middle" font-weight="700">g_hat_deb_pool</text>
+  <text x="347" y="326" text-anchor="middle">(|ĥ|² − σ̄²/P)/σ̄²</text>
+  <text x="347" y="341" text-anchor="middle" fill="#14683a">pooled noise estimate</text>
+  <text x="347" y="355" text-anchor="middle" fill="#14683a">8.9% → 1.5%</text>
+  <rect x="30" y="380" width="412" height="60" rx="7" fill="#fff" stroke="#a9dcbf"/>
+  <text x="236" y="399" text-anchor="middle" font-weight="700">test_debiased_estimate_has_less_upward_bias (3 pilot counts)</text>
+  <text x="236" y="415" text-anchor="middle">plans allocation on each estimate, checks true energy vs budget</text>
+  <text x="236" y="430" text-anchor="middle" fill="#14683a">asserts pooled &lt; naive on every pilot count</text>
+  </g>
+
+  <!-- improvement 2 (orange) -->
+  <g font-size="11.5">
+  <rect x="494" y="292" width="190" height="72" rx="7" fill="#fff" stroke="#f0cfa0"/>
+  <text x="589" y="310" text-anchor="middle" font-weight="700">allocate_threshold</text>
+  <text x="589" y="326" text-anchor="middle">binary-search θ over</text>
+  <text x="589" y="341" text-anchor="middle">nᵢ(θ) = floor(log₂ θgᵢ/Γ)+1</text>
+  <text x="589" y="355" text-anchor="middle" fill="#8a5a00">~O(N · iters), independent of B</text>
+  <line x1="684" y1="328" x2="716" y2="328" stroke="#5a6b82" marker-end="url(#a2)"/>
+  <rect x="716" y="292" width="190" height="72" rx="7" fill="#fff" stroke="#f0cfa0"/>
+  <text x="811" y="310" text-anchor="middle" font-weight="700">boundary-tie completion</text>
+  <text x="811" y="326" text-anchor="middle">spend leftover on tied</text>
+  <text x="811" y="341" text-anchor="middle">increments, index order</text>
+  <text x="811" y="355" text-anchor="middle" fill="#8a5a00">(same tie rule as greedy)</text>
+  <rect x="494" y="380" width="412" height="60" rx="7" fill="#fff" stroke="#f0cfa0"/>
+  <text x="700" y="399" text-anchor="middle" font-weight="700">tests (64 checks): totals = greedy optimum, per-tone match on distinct costs,</text>
+  <text x="700" y="415" text-anchor="middle">closed-form check on all-ties channel · run_improvements.py prints both tables</text>
+  <text x="700" y="430" text-anchor="middle" fill="#8a5a00">finds greedy under-counting 1 bit at one tie edge case</text>
+  </g>
+</svg>
+</figure>
+<p class="note">Note the arrow into Improvement 1: the original pipeline’s own <i>limitation</i> (“planning on estimated g overspends +8.9%”) became the improvement’s <i>input</i>. That is how the research moved forward.</p>
+
+<!-- ============================================================ 4 -->
+<h2 id="s4">4 · The original work — what the repo already proves</h2>
+<div class="card">
+<p>Everything below is from <code>results/final/</code> and <code>report/report.pdf</code> (the v1.0-submission run on the author’s laptop; timings are machine-specific, allocation numbers are deterministic).</p>
+<table>
+<tr><th>Question</th><th>Method</th><th>Result</th></tr>
+<tr><td>Does the change break the algorithm?</td><td>scan vs heap, 1,186 runs incl. all-ties stress</td><td class="good">100% identical allocation (bits, energy, remaining)</td></tr>
+<tr><td>Speed at moderate N</td><td>ρ = 40, N = 64–1024, 30 paired cases</td><td>13.3–14.0× faster heap (laptop), 6.6–7.4× (cloud VM)</td></tr>
+<tr><td>Does the gain grow with N as theory says?</td><td>scaling to N = 4096</td><td class="warn">Only partly — NumPy vectorisation hides the O(N) cost; flat 64→1024, growth appears at 4096 (16.7×)</td></tr>
+<tr><td>What is the pure data-structure effect?</td><td>ablation: identical Python code, heap on/off</td><td>7.2× / 24.5× / 91.9× at N = 64 / 256 / 1024 — the textbook O(N) vs O(log N)</td></tr>
+<tr><td>Failure case</td><td>tiny budget ρ = 0.01 (~34 bits total)</td><td>1.16×, CI [0.96, 1.40] — no reliable gain; 0.87× on the VM</td></tr>
+<tr><td>Model validity</td><td>plan on ĝ, measure true energy</td><td class="bad">+8.9% mean overspend at 20 pilots, +65% at 4; 30/30 cases over budget</td></tr>
+</table>
+<p>That last row is what makes this project more than a timing exercise: a provably “correct” allocation is still <b>useless</b> if it plans on a biased estimate. The original report treated this as a limitation. The next section turns it into a fixed, measured result.</p>
+</div>
+
+<!-- ============================================================ 5 -->
+<h2 id="s5">5 · Improvement 1 — the debiased channel estimate</h2>
+<p><b>Where the bias comes from.</b> The estimate averages P noisy pilot observations:
+<code>E[|ĥ|²] = |h|² + σ²/P</code> — the noise power leaks into the numerator and inflates every tone’s gain. Greedy then preferentially loads exactly the tones whose g was over-estimated, so the plan systematically overspends the <i>true</i> energy budget.</p>
+
+<h3>Two fixes, with measured effect</h3>
+<figure class="chart">
+<svg viewBox="0 0 900 330" role="img" aria-label="Debiasing effect bar chart">
+  <text x="450" y="22" text-anchor="middle" font-size="14" font-weight="700" fill="#33415c">Mean true-energy overspend at 20 pilots (N = 256, ρ = 40, 30 test seeds)</text>
+  <!-- baseline bars: naive 8.89, per-tone 7.34, pooled 1.52 ; scaled x36 -->
+  <line x1="120" y1="240" x2="860" y2="240" stroke="#9aa7b8" stroke-width="1.2"/>
+  <line x1="120" y1="240" x2="120" y2="60" stroke="#9aa7b8" stroke-width="1.2"/>
+  <g font-size="12" fill="#33415c">
+  <text x="130" y="262" >naive</text>
+  <text x="410" y="262">per-tone deb</text>
+  <text x="690" y="262">pooled deb</text>
+  </g>
+  <g font-size="11" fill="#777">
+  <text x="112" y="96" text-anchor="end">9%</text>
+  <text x="112" y="152" text-anchor="end">6%</text>
+  <text x="112" y="208" text-anchor="end">3%</text>
+  <line x1="120" y1="94"  x2="860" y2="94"  stroke="#e3e8ef" stroke-dasharray="3 4"/>
+  <line x1="120" y1="150" x2="860" y2="150" stroke="#e3e8ef" stroke-dasharray="3 4"/>
+  <line x1="120" y1="206" x2="860" y2="206" stroke="#e3e8ef" stroke-dasharray="3 4"/>
+  </g>
+  <rect x="180" y="74.1" width="120" height="165.9" rx="4" fill="#d3dae4"/>
+  <rect x="460" y="103.0" width="120" height="137.0" rx="4" fill="#9ec4ea"/>
+  <rect x="740" y="211.6" width="120" height="28.4" rx="4" fill="#2f9e5f"/>
+  <g font-size="13" font-weight="700" fill="#222">
+  <text x="240" y="70" text-anchor="middle">8.89%</text>
+  <text x="520" y="110" text-anchor="middle">7.34%</text>
+  <text x="800" y="206" text-anchor="middle">1.52%</text>
+  </g>
+  <text x="800" y="252" text-anchor="middle" font-size="11.5" fill="#14683a">− 83% overspend, 30/30 → 22/30 cases over</text>
+</svg>
+</figure>
+<ul>
+<li><b>Per-tone fix</b> <code>(|ĥ|² − σ̂²/P)/σ̂²</code>: textbook, and it only cuts ~17% (8.89% → 7.34%). Reason: the per-tone denominator σ̂² is itself noisy, so the ratio noise survives.</li>
+<li><b>Pooled fix</b> <code>(|ĥ|² − σ̄²/P)/σ̄²</code> with σ̄² averaged over all tones: the standard DSL practice — 8.89% → <b>1.52%</b>. At 4 pilots, 64.9% → 12.4%; at 100 pilots, 1.5% → 0.38%.</li>
+</ul>
+<table>
+<tr><th>pilots</th><th class="num">naive mean overspend</th><th class="num">per-tone</th><th class="num">pooled</th><th class="num">cases over budget (pooled)</th></tr>
+<tr><td>4</td><td class="num">64.9%</td><td class="num">53.1%</td><td class="num"><b>12.4%</b></td><td class="num">22/30</td></tr>
+<tr><td>20</td><td class="num">8.9%</td><td class="num">7.3%</td><td class="num"><b>1.5%</b></td><td class="num">22/30</td></tr>
+<tr><td>100</td><td class="num">1.5%</td><td class="num">1.3%</td><td class="num"><b>0.4%</b></td><td class="num">15/30</td></tr>
+</table>
+<p class="note">The residual 22/30 over-budget at 20 pilots is <b>honest reporting</b>: pooling reduces denominator noise after a first-order correction to channel-power numerator bias, but the resulting ratio remains noisy and still nudges some plans over budget. That residual is exactly where a budget-margin or per-tone SNR-floor step would come in — a clear next experiment.</p>
+
+<!-- ============================================================ 6 -->
+<h2 id="s6">6 · Improvement 2 — the threshold (parallel water-filling) allocator</h2>
+<p><b>Idea:</b> instead of buying bits one by one, ask “if the threshold were θ, how many bits does every tone get at once?” — one vectorised pass. The answer is
+<code>nᵢ(θ) = clip(⌊log₂(θ gᵢ/Γ)⌋ + 1, 0, bmax)</code>. Total count and total energy are step functions of θ, so a binary search on log θ finds the largest feasible θ in ~30 passes, <b>regardless of how many bits B</b>. A final “boundary-tie completion” spends the leftover budget on tied cheapest increments in index order — the same tie rule the greedy uses.</p>
+
+<h3>Correctness (verified)</h3>
+<div class="card">
+<table>
+<tr><th>Check</th><th>Result</th></tr>
+<tr><td>Total bits equal the greedy optimum, 40 random cases (n ≤ 40, random gaps, caps, budgets)</td><td class="good">40/40</td></tr>
+<tr><td>Per-tone allocation equals greedy when costs are distinct (realistic channels), 20 cases</td><td class="good">20/20</td></tr>
+<tr><td>All-ties channel: equals an independent closed-form optimum (5 budgets incl. the tricky ones)</td><td class="good">5/5</td></tr>
+<tr><td>Side discovery: at one tie-heavy edge budget the <b>greedy under-counts by 1 bit</b> (sequential float drift; threshold tracks remaining energy in closed form and gets it right)</td><td class="warn">documented in test</td></tr>
+</table>
+</div>
+
+<h3>Where it sits in the pool (timings on this Linux VM, median of 5, includes setup)</h3>
+<figure class="chart">
+<svg viewBox="0 0 900 320" role="img" aria-label="Method timing comparison, side by side bars per N">
+  <text x="450" y="16" text-anchor="middle" font-size="14" font-weight="700" fill="#33415c">Time per allocation vs number of tones N (log scale · this Linux VM, ρ = 40, median of 5)</text>
+  <text x="100" y="34" font-size="12">grey = NumPy scan · blue = Python heap · green = threshold (30 iters)</text>
+  <!-- grid: 55 px/decade, y_of(v)=120+55*log10(4/v); 4ms=120, 40ms=65, 0.4ms=175, 0.04ms=230; axis y=280 -->
+  <g font-size="11" fill="#777">
+  <text x="92" y="68"  text-anchor="end">40 ms</text>
+  <text x="92" y="123" text-anchor="end">4 ms</text>
+  <text x="92" y="178" text-anchor="end">0.4 ms</text>
+  <text x="92" y="233" text-anchor="end">0.04 ms</text>
+  </g>
+  <g stroke="#e3e8ef" stroke-dasharray="3 4">
+  <line x1="100" y1="65"  x2="880" y2="65"/>
+  <line x1="100" y1="120" x2="880" y2="120"/>
+  <line x1="100" y1="175" x2="880" y2="175"/>
+  <line x1="100" y1="230" x2="880" y2="230"/>
+  </g>
+  <line x1="100" y1="280" x2="880" y2="280" stroke="#9aa7b8" stroke-width="1.2"/>
+  <!-- group 256 (cx 170): scan 4.5, heap 0.54, thr 1.10 -->
+  <rect x="100" y="117.2" width="40" height="162.8" fill="#d3dae4"/>
+  <rect x="150" y="168.1" width="40" height="111.9" fill="#8faddc"/>
+  <rect x="200" y="151.1" width="40" height="128.9" fill="#2f9e5f"/>
+  <!-- group 1024 (cx 320): scan 23.1, heap 2.43, thr 2.34 -->
+  <rect x="250" y="78.0"  width="40" height="202.0" fill="#d3dae4"/>
+  <rect x="300" y="132.0" width="40" height="148.0" fill="#8faddc"/>
+  <rect x="350" y="132.7" width="40" height="147.3" fill="#2f9e5f"/>
+  <!-- group 4096 (cx 470): scan 118 off-scale, heap 9.25, thr 5.78 -->
+  <rect x="400" y="66" width="40" height="214" fill="#d3dae4" opacity="0.35"/>
+  <path d="M420,64 l-6,10 h12 z" fill="#d3dae4"/>
+  <text x="420" y="86" text-anchor="middle" font-size="10.5" fill="#5a6b82">118 ms (above top)</text>
+  <rect x="450" y="99.9"  width="40" height="180.1" fill="#8faddc"/>
+  <rect x="500" y="111.1" width="40" height="168.9" fill="#2f9e5f"/>
+  <!-- group 16384 (cx 620): scan skipped, heap 26.3, thr 15.2 -->
+  <rect x="550" y="272" width="40" height="8" fill="#f0f2f5" stroke="#d3dae4"/>
+  <text x="570" y="264" text-anchor="middle" font-size="10.5" fill="#9aa7b8">skipped (too slow)</text>
+  <rect x="600" y="75.0"  width="40" height="205.0" fill="#8faddc"/>
+  <rect x="650" y="88.0"  width="40" height="192.0" fill="#2f9e5f"/>
+  <g font-size="12.5" fill="#33415c">
+  <text x="170" y="300" text-anchor="middle">256</text>
+  <text x="320" y="300" text-anchor="middle">1024</text>
+  <text x="470" y="300" text-anchor="middle">4096</text>
+  <text x="620" y="300" text-anchor="middle">16384</text>
+  </g>
+  <text x="490" y="315" text-anchor="middle" font-size="11" fill="#777">Threshold stays competitive as N grows because its cost does not depend on the number of bits B.</text>
+</svg>
+</figure>
+<p>Reading the chart: the scan explodes with N·B; the heap and threshold both stay modest, and the threshold keeps <b>gaining on the heap</b> as N grows (beating it 1.5–1.7× at 4096–16384 here, because its cost is independent of B). The original report’s flat-then-growing curve for the heap is a property of <i>that machine’s</i> NumPy version — the lesson is to report per-machine timing as the original project did, and to let the <i>decision rule</i> (next section) do the machine-independent part.</p>
+<p class="note">Iteration count matters: at 60 bisection iterations the threshold is the slowest of the three (≈ heap at 4096); at 30 it wins. 30 is the sensible default — more than 30 buys no accuracy (the answer is a step function; correctness was verified stable from 25 up).</p>
+
+<!-- ============================================================ 7 -->
+<h2 id="s7">7 · Decision table — which method when</h2>
+<p>The whole point of adding the third method: the question changes from “is the heap faster?” to “<b>what’s the right method for this regime?</b>” All four methods return the same optimal allocation (ties completed in index order), so choice is purely about time.</p>
+<div class="card">
+<svg viewBox="0 0 880 210" role="img" aria-label="Method selection decision tree">
+  <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5a6b82"/></marker></defs>
+  <g font-size="12">
+  <rect x="30" y="76" width="150" height="58" rx="8" fill="#eef2f7" stroke="#b9c6d8"/>
+  <text x="105" y="100" text-anchor="middle" font-weight="700">How many tones</text>
+  <text x="105" y="116" text-anchor="middle">N? and how many</text>
+  <text x="105" y="130" text-anchor="middle">bits B ≈ ?</text>
+  <line x1="180" y1="105" x2="240" y2="105" stroke="#5a6b82" marker-end="url(#a3)"/>
+  <polygon points="240,80 330,105 240,130" fill="#fff" stroke="#b9c6d8"/>
+  <text x="285" y="109" text-anchor="middle" font-size="11">small N</text>
+  <!-- branches -->
+  <line x1="330" y1="90" x2="420" y2="40" stroke="#5a6b82" marker-end="url(#a3)"/>
+  <line x1="330" y1="105" x2="420" y2="105" stroke="#5a6b82" marker-end="url(#a3)"/>
+  <line x1="330" y1="120" x2="420" y2="170" stroke="#5a6b82" marker-end="url(#a3)"/>
+  <g>
+  <rect x="420" y="14" width="420" height="52" rx="8" fill="#eef2f7" stroke="#b9c6d8"/>
+  <text x="630" y="36" text-anchor="middle" font-weight="700">N ≲ 128 and B small → NumPy scan</text>
+  <text x="630" y="53" text-anchor="middle" font-size="11">one call’s vectorised argmin beats O(N) heap build; no setup cost</text>
+  <rect x="420" y="80" width="420" height="52" rx="8" fill="#e8f0fb" stroke="#8faddc"/>
+  <text x="630" y="102" text-anchor="middle" font-weight="700">moderate N, many increments (large B/N) → Python heap</text>
+  <text x="630" y="119" text-anchor="middle" font-size="11">13–17× faster than the scan in the original (laptop) results; the O(N) build gets repaid</text>
+  <rect x="420" y="146" width="420" height="52" rx="8" fill="#e6f6ec" stroke="#79c99c"/>
+  <text x="630" y="168" text-anchor="middle" font-weight="700">large N (≳ 4096) → threshold, 30 bisection passes</text>
+  <text x="630" y="185" text-anchor="middle" font-size="11">cost independent of B; beat the heap 1.5–1.7× on the VM timings</text>
+  </g>
+  <text x="440" y="212" font-size="11" fill="#777">Expected B/N can be estimated before allocating (from ρ, the gain distribution and bmax) — that estimate is the switch.</text>
+  </g>
+</svg>
+</div>
+
+<!-- ============================================================ 8 -->
+<h2 id="s8">8 · Use cases — where each piece actually gets used</h2>
+<h3>Domain use cases</h3>
+<div class="card">
+<table>
+<tr><th>System</th><th>What bit loading decides</th><th>Which piece of this project matters</th></tr>
+<tr><td><b>DSL / VDSL2 / G.fast broadband</b></td><td>per-tone modulation per subscriber line at start-of-connection (and G.fast re-optimises every ~30 s)</td><td>All of it: real lines have N ≈ 256–1024 tones with heavy crosstalk; pooled noise estimates are exactly how DSL systems do it</td></tr>
+<tr><td><b>OFDM / Wi-Fi channel planning</b></td><td>per-subcarrier bits under a total power budget</td><td>The threshold method: hundreds of subcarriers, B independent — the regime where per-increment Python loops are exactly what you don’t want</td></tr>
+<tr><td><b>Powerline / DSLAM line activation</b></td><td>fast initial tone allocation before full training</td><td>The decision table: pick the cheapest correct method per regime, not one method always</td></tr>
+<tr><td><b>Estimation quality research</b></td><td>how many pilots before the plan is safe</td><td>The debiased-estimator sweep (4/20/100 pilots) is a template: “with X pilots, mean overspend is Y%” is directly quotable system-design data</td></tr>
+</table>
+</div>
+<h3>Transferable pattern (the “research shape” of it)</h3>
+<p>The core problem — <i>allocate a budget across items whose per-unit cost doubles every time, pick the cheapest units</i> — shows up far beyond modems: cache and memory-class sizing, budgeting across ad campaigns with diminishing returns, frequency re-allocation in satellite spectrum, any knapsack with separable doubling costs. The greedy structure (plus its heap and threshold implementations, plus “the optimum needs separable costs — it breaks the moment tones interact”) transfers as a toolkit; the moment you add crosstalk between tones, all four methods stop being provably optimal and you enter iterated water-filling (Scaife et al.) — the natural next paper, with the heap or threshold as the inner loop.</p>
+
+<!-- ============================================================ 9 -->
+<h2 id="s9">9 · What these additions did to the research</h2>
+<div class="card">
+<table>
+<tr><th>Dimension</th><th>Before</th><th>After</th></tr>
+<tr><td><b>Best finding</b></td><td>documented as a limitation: “planning on ĝ overspends +8.9%”</td><td class="good">turned into a measured fix: pooled estimate, 8.9% → 1.5%, with a two-stage diagnosis (mean bias vs ratio noise)</td></tr>
+<tr><td><b>Central claim</b></td><td>“heap is 13–14× faster” (a single-method hero story)</td><td class="good">an honest three-method pool: heap wins large-B moderate-N; threshold wins large-N; scan wins tiny problems — with the machine-dependence measured on two machines (the original project) and this VM</td></tr>
+<tr><td><b>Correctness depth</b></td><td>agreement vs scan only (and 1 edge where even the greedy drifts)</td><td class="good">independent closed-form checks on all-ties channels + exhaustive-search parity; the 1-bit greedy under-count is now a documented, pinned result, not a surprise</td></tr>
+<tr><td><b>Reproducible evidence</b></td><td>348 tests, one driver</td><td class="good">+64 tests, <code>run_improvements.py</code> prints both result tables in one command, original pipeline untouched</td></tr>
+<tr><td><b>Natural extensions</b></td><td>—</td><td>budget margin to clear the residual 22/30 over-budget cases · measured (non-synthetic) channel responses · crosstalk (coupled tones) where the greedy proof breaks · ML estimate of expected B/N for the method switch</td></tr>
+</table>
+</div>
+
+<footer>
+Files: original pipeline (<code>run_experiments.py</code>, <code>src/baseline.py</code>, <code>src/modified.py</code>, <code>results/final/</code>) is untouched at tag v1.0-submission. New: <code>src/data.py</code> (fields <code>g_hat_deb</code>, <code>g_hat_deb_pool</code>), <code>src/threshold.py</code>, <code>tests/test_threshold_and_debias.py</code> (64 checks), <code>run_improvements.py</code> (<code>--large</code> adds N = 16384). Timings above are from a Linux VM (Python 3.10, NumPy 2.2.6); the author’s laptop numbers are in <code>report/report.pdf</code>. Deterministic values (allocations, overspends, agreement rates) are machine-independent.
+</footer>
+
+</div>
+</body>
+</html>

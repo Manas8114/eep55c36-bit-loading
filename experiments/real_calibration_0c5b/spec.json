@@ -1,0 +1,170 @@
+{
+	"antennas": [
+		{
+			"assignments": [
+				[
+					28,
+					5,
+					10,
+					14,
+					6,
+					2,
+					16,
+					18
+				],
+				[
+					19,
+					4,
+					23,
+					17,
+					20,
+					11,
+					9,
+					27
+				],
+				[
+					31,
+					29,
+					0,
+					13,
+					1,
+					12,
+					3,
+					7
+				],
+				[
+					30,
+					26,
+					21,
+					25,
+					22,
+					15,
+					24,
+					8
+				]
+			],
+			"azimuth": 94,
+			"heightAboveGround": 10.1,
+			"heightAboveSeaLevel": 543.21,
+			"locationLonLat": [
+				0,
+				0
+			],
+			"name": "Main Array",
+			"spacingX": 0.118,
+			"spacingY": 0.118,
+			"tilt": 26.5,
+			"type": "array"
+		}
+	],
+	"bandwidth": 50000000.0,
+	"format": {
+		"cfo": {
+			"description": "Measured carrier frequency offset between MOBTX and each receive antenna.",
+			"type": "tensor"
+		},
+		"csi": {
+			"description": "Channel coefficients for all antennas, over all subcarriers, real and imaginary parts",
+			"type": "tensor"
+		},
+		"pos-gnss": {
+			"description": "Position of transmitter determined by GNSS, in latitude / longitude / height above sea level",
+			"type": "tensor64"
+		},
+		"snr": {
+			"description": "Signal-to-Noise ratio estimates for all antennas",
+			"type": "tensor"
+		},
+		"stddev-gnss": {
+			"description": "Standard deviation of position label estimate, in meters",
+			"type": "tensor"
+		},
+		"time": {
+			"description": "Timestamp since start of measurement campaign, in seconds",
+			"type": "float32"
+		}
+	},
+	"frequency": 1272000000,
+	"identifier": "dichasus-0c5x",
+	"name": "Outdoor - Street on University Campus",
+	"outdoor": true,
+	"shortDescription": "Outdoor, mostly line-of-sight dataset with transmitter on a street between two tall buildings on the university campus",
+	"tfrecords": [
+		{
+			"description": "MOBTX static at position A.",
+			"filename": "tfrecords/dichasus-0c53.tfrecords"
+		},
+		{
+			"description": "MOBTX (again) static at position A.",
+			"filename": "tfrecords/dichasus-0c54.tfrecords"
+		},
+		{
+			"description": "MOBTX moves from position A to position B.",
+			"filename": "tfrecords/dichasus-0c55.tfrecords"
+		},
+		{
+			"description": "MOBTX static at position B.",
+			"filename": "tfrecords/dichasus-0c56.tfrecords"
+		},
+		{
+			"description": "MOBTX moves from position B to position A.",
+			"filename": "tfrecords/dichasus-0c57.tfrecords"
+		},
+		{
+			"description": "MOBTX (again) static at position A, after returning from position B.",
+			"filename": "tfrecords/dichasus-0c58.tfrecords"
+		},
+		{
+			"description": "MOBTX moves from position A to position B.",
+			"filename": "tfrecords/dichasus-0c59.tfrecords"
+		},
+		{
+			"description": "MOBTX (again) static at position B, after returning from position A.",
+			"filename": "tfrecords/dichasus-0c5a.tfrecords"
+		},
+		{
+			"description": "MOBTX static, then MOBTX moves from position B to position C, then MOBTX static. People may walk through the channel during the measurement at any time.",
+			"filename": "tfrecords/dichasus-0c5b.tfrecords"
+		},
+		{
+			"description": "MOBTX static, then MOBTX moves from position C to position D, then MOBTX static. People may walk through the channel during the measurement at any time.",
+			"filename": "tfrecords/dichasus-0c5c.tfrecords"
+		},
+		{
+			"description": "MOBTX static, then MOBTX moves from position D to position E, then MOBTX static. People may walk through the channel during the measurement at any time.",
+			"filename": "tfrecords/dichasus-0c5d.tfrecords"
+		},
+		{
+			"description": "MOBTX static, then MOBTX moves from position E to position F, then MOBTX static. People may walk through the channel during the measurement at any time.",
+			"filename": "tfrecords/dichasus-0c5e.tfrecords"
+		},
+		{
+			"description": "MOBTX static, then MOBTX moves from position F to position G, then MOBTX static. People may walk through the channel during the measurement at any time.",
+			"filename": "tfrecords/dichasus-0c5f.tfrecords"
+		},
+		{
+			"description": "MOBTX static, then MOBTX moves from position G to position H, then MOBTX static. People may walk through the channel during the measurement at any time.",
+			"filename": "tfrecords/dichasus-0c60.tfrecords"
+		},
+		{
+			"description": "MOBTX static, then MOBTX moves from position H to position I, then MOBTX static. Since position I is far away, only few datapoints in this dataset could be decoded.",
+			"filename": "tfrecords/dichasus-0c61.tfrecords"
+		},
+		{
+			"description": "Transmitter moved along various paths, close to positions A to I.",
+			"filename": "tfrecords/dichasus-0c62.tfrecords"
+		},
+		{
+			"description": "Transmitter was moved in a meandering pattern, close to positions A to I.",
+			"filename": "tfrecords/dichasus-0c63.tfrecords"
+		},
+		{
+			"description": "Transmitter was moved in an area on the same street, but several meters further to the south.",
+			"filename": "tfrecords/dichasus-0c64.tfrecords"
+		}
+	],
+	"warnings": [
+		"The GNSS coordinates in this dataset may be inaccurate (several meters of drift), regardless of the reported standard deviations. They are suitable for visualization purposes, but not for localization experiments.",
+		"In particular, do not rely on the GNSS height coordinate, it is inaccurate. You can assume a constant transmitter height of 543.21m above sea level."
+	]
+}

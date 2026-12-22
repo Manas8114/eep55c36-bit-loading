@@ -1,0 +1,107 @@
+{
+  "campaign_id": "dichasus_0c5x_outdoor_campus_single_campaign",
+  "spec_path": "experiments\\real_calibration_0c5b\\spec.json",
+  "spec_sha256": "499a9468992a7ecd5712c7fa9c079e37297038f0c717db36275a10aa57a8cc52",
+  "official_dataset": "CSI Dataset dichasus-0c5x: Outdoor - Street on University Campus",
+  "doi": "10.18419/DARUS-2186",
+  "official_record": "https://darus.uni-stuttgart.de/dataset.xhtml?persistentId=doi%3A10.18419%2FDARUS-2186",
+  "official_description_page": "https://dichasus.inue.uni-stuttgart.de/datasets/data/dichasus-0c5x/",
+  "license": "CC BY 4.0",
+  "spec_file_count": 18,
+  "local_file_count": 10,
+  "missing_files": [
+    "dichasus-0c5d",
+    "dichasus-0c5e",
+    "dichasus-0c5f",
+    "dichasus-0c60",
+    "dichasus-0c61",
+    "dichasus-0c62",
+    "dichasus-0c63",
+    "dichasus-0c64"
+  ],
+  "official_point_counts": {
+    "dichasus-0c53": 310,
+    "dichasus-0c54": 513,
+    "dichasus-0c55": 233,
+    "dichasus-0c56": 497,
+    "dichasus-0c57": 541,
+    "dichasus-0c58": 389,
+    "dichasus-0c59": 355,
+    "dichasus-0c5a": 355,
+    "dichasus-0c5b": 1211,
+    "dichasus-0c5c": 1223,
+    "dichasus-0c5d": 1583,
+    "dichasus-0c5e": 1071,
+    "dichasus-0c5f": 1544,
+    "dichasus-0c60": 535,
+    "dichasus-0c61": 3,
+    "dichasus-0c62": 4292,
+    "dichasus-0c63": 6538,
+    "dichasus-0c64": 6729
+  },
+  "official_source_network_status": "The official page and license were checked. Direct acquisition could not be attempted from this environment because DNS/network access to darus.uni-stuttgart.de is blocked. No external files were substituted or downloaded.",
+  "campaign_count": 1,
+  "independence_note": "Files and phases belong to one campaign and are not independent campaign replicates.",
+  "files": [
+    {
+      "recording_id": "dichasus-0c53",
+      "bytes": 81415610,
+      "sha256": "e885dcb009fe83b427c43f92edd35b2f8804e847380c0f4237e7033c84011303",
+      "records": 310
+    },
+    {
+      "recording_id": "dichasus-0c54",
+      "bytes": 134729703,
+      "sha256": "b48f9255b2c7d5cf7ab582c6c8c6e5c6f9a3029358c2fc535ea09a8e110e3e8c",
+      "records": 513
+    },
+    {
+      "recording_id": "dichasus-0c55",
+      "bytes": 61193023,
+      "sha256": "6c26952a1a5a9834c1c5c160d2fd5362dbb1b2587f7e0d9db026a53dac8612f6",
+      "records": 233
+    },
+    {
+      "recording_id": "dichasus-0c56",
+      "bytes": 130527607,
+      "sha256": "edbcedd1f9ff6dde7eae8d6499e7581d3774b9ccbfd3f2d8f2bb0dab0a0d9396",
+      "records": 497
+    },
+    {
+      "recording_id": "dichasus-0c57",
+      "bytes": 142083371,
+      "sha256": "b811ada117b7fa3d41062a399aa266cc854286cc975e69954310112db76d2f41",
+      "records": 541
+    },
+    {
+      "recording_id": "dichasus-0c58",
+      "bytes": 102163459,
+      "sha256": "7a390c8d4685259cc46d681426c2e5cd63913d86ac6daf1dd49cd97e7b635e58",
+      "records": 389
+    },
+    {
+      "recording_id": "dichasus-0c59",
+      "bytes": 93234005,
+      "sha256": "891a62859f40b833b5312f057252ff68129881497ced624337ab1b37e052f6f6",
+      "records": 355
+    },
+    {
+      "recording_id": "dichasus-0c5a",
+      "bytes": 93234005,
+      "sha256": "87f100086506071dbc41b3824f1127beb15f9efc16b72d4f4bce7eca1e92549e",
+      "records": 355
+    },
+    {
+      "recording_id": "dichasus-0c5b",
+      "bytes": 318046141,
+      "sha256": "263d0a77696727c9ff973090d2c74e085dc34171876c1eeb05533eb5ebe3d082",
+      "records": 1211
+    },
+    {
+      "recording_id": "dichasus-0c5c",
+      "bytes": 321197713,
+      "sha256": "a328a93af248560d7415a762ccb2bfd5be6d0192ce1398b92e5fae65c65c9368",
+      "records": 1223
+    }
+  ]
+}

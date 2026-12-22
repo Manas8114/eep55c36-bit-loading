@@ -1,0 +1,423 @@
+{
+  "campaign_count": 1,
+  "recording_count": 10,
+  "phase_segment_count": 14,
+  "frame_count": 5627,
+  "dependence_warning": "Frame-level binomial bounds are invalid for these dependent sequences; campaign-level independent sample count is one.",
+  "autocorrelation_by_recording": {
+    "dichasus-0c53": {
+      "frames": 310,
+      "channel_power_lag1": 0.8859441137057279,
+      "rough_ar1_effective_n": 18.747811504207338,
+      "note": "rough stationary AR(1) diagnostic only",
+      "trailing20_estimation_error_lag1": 0.25387687851171087,
+      "estimation_error_mean": 4.427861933518533,
+      "estimation_error_p95": 6.246658935278501
+    },
+    "dichasus-0c54": {
+      "frames": 513,
+      "channel_power_lag1": 0.8320167421475312,
+      "rough_ar1_effective_n": 47.0385500829538,
+      "note": "rough stationary AR(1) diagnostic only",
+      "trailing20_estimation_error_lag1": 0.4797255444622896,
+      "estimation_error_mean": 2.9134247104568187,
+      "estimation_error_p95": 5.225822889697432
+    },
+    "dichasus-0c55": {
+      "frames": 233,
+      "channel_power_lag1": 0.8581897684638947,
+      "rough_ar1_effective_n": 17.7817058885364,
+      "note": "rough stationary AR(1) diagnostic only",
+      "trailing20_estimation_error_lag1": 0.6886508064250816,
+      "estimation_error_mean": 3.398757481456223,
+      "estimation_error_p95": 5.25702024341507
+    },
+    "dichasus-0c56": {
+      "frames": 497,
+      "channel_power_lag1": 0.3046677006602508,
+      "rough_ar1_effective_n": 264.87982541222436,
+      "note": "rough stationary AR(1) diagnostic only",
+      "trailing20_estimation_error_lag1": 0.6528353378928661,
+      "estimation_error_mean": 3.916315908823212,
+      "estimation_error_p95": 6.664716705123081
+    },
+    "dichasus-0c57": {
+      "frames": 541,
+      "channel_power_lag1": 0.9650441291499727,
+      "rough_ar1_effective_n": 9.623766636754981,
+      "note": "rough stationary AR(1) diagnostic only",
+      "trailing20_estimation_error_lag1": 0.528406348422415,
+      "estimation_error_mean": 2.77103575475963,
+      "estimation_error_p95": 5.105723091237191
+    },
+    "dichasus-0c58": {
+      "frames": 389,
+      "channel_power_lag1": 0.9156693276278426,
+      "rough_ar1_effective_n": 17.124370620576222,
+      "note": "rough stationary AR(1) diagnostic only",
+      "trailing20_estimation_error_lag1": 0.47268981507236707,
+      "estimation_error_mean": 5.5029463045412115,
+      "estimation_error_p95": 28.22676612538719
+    },
+    "dichasus-0c59": {
+      "frames": 355,
+      "channel_power_lag1": 0.9396879047115999,
+      "rough_ar1_effective_n": 11.03826743228853,
+      "note": "rough stationary AR(1) diagnostic only",
+      "trailing20_estimation_error_lag1": 0.5983280337368458,
+      "estimation_error_mean": 3.8253708720826607,
+      "estimation_error_p95": 6.013901734196164
+    },
+    "dichasus-0c5a": {
+      "frames": 355,
+      "channel_power_lag1": 0.07112747429506645,
+      "rough_ar1_effective_n": 307.8529442466848,
+      "note": "rough stationary AR(1) diagnostic only",
+      "trailing20_estimation_error_lag1": 0.7745598050212963,
+      "estimation_error_mean": 3.3843870538562495,
+      "estimation_error_p95": 5.591354204582029
+    },
+    "dichasus-0c5b": {
+      "frames": 1211,
+      "channel_power_lag1": 0.9884642231505578,
+      "rough_ar1_effective_n": 7.025434806435914,
+      "note": "rough stationary AR(1) diagnostic only",
+      "trailing20_estimation_error_lag1": 0.41803340281123297,
+      "estimation_error_mean": 3.734260174583602,
+      "estimation_error_p95": 6.111070834858854
+    },
+    "dichasus-0c5c": {
+      "frames": 1223,
+      "channel_power_lag1": 0.9687706617648373,
+      "rough_ar1_effective_n": 19.3996595963934,
+      "note": "rough stationary AR(1) diagnostic only",
+      "trailing20_estimation_error_lag1": 0.36249875048459534,
+      "estimation_error_mean": 3.549788367850723,
+      "estimation_error_p95": 5.762931873113419
+    }
+  },
+  "block_sensitivity": {
+    "dichasus-0c53": {
+      "5": {
+        "nonoverlap_blocks": 62,
+        "mean_abs_log_power_change_p95_boot_upper": 0.02755713003738798,
+        "estimation_error_block_count": 58,
+        "estimation_error_block_mean_sd": 2.386739664667676
+      },
+      "10": {
+        "nonoverlap_blocks": 31,
+        "mean_abs_log_power_change_p95_boot_upper": 0.029343797967530814,
+        "estimation_error_block_count": 29,
+        "estimation_error_block_mean_sd": 1.75335203427698
+      },
+      "20": {
+        "nonoverlap_blocks": 16,
+        "mean_abs_log_power_change_p95_boot_upper": 0.03135286878131354,
+        "estimation_error_block_count": 15,
+        "estimation_error_block_mean_sd": 1.1028467095584986
+      },
+      "25": {
+        "nonoverlap_blocks": 13,
+        "mean_abs_log_power_change_p95_boot_upper": 0.03234632021311386,
+        "estimation_error_block_count": 12,
+        "estimation_error_block_mean_sd": 1.124727425600879
+      },
+      "50": {
+        "nonoverlap_blocks": 7,
+        "mean_abs_log_power_change_p95_boot_upper": 0.035798846710847036,
+        "estimation_error_block_count": 6,
+        "estimation_error_block_mean_sd": 0.7913725849817291
+      }
+    },
+    "dichasus-0c54": {
+      "5": {
+        "nonoverlap_blocks": 103,
+        "mean_abs_log_power_change_p95_boot_upper": 0.00670233957293669,
+        "estimation_error_block_count": 99,
+        "estimation_error_block_mean_sd": 1.275989162296879
+      },
+      "10": {
+        "nonoverlap_blocks": 52,
+        "mean_abs_log_power_change_p95_boot_upper": 0.006696224102883466,
+        "estimation_error_block_count": 50,
+        "estimation_error_block_mean_sd": 1.1085833272072179
+      },
+      "20": {
+        "nonoverlap_blocks": 26,
+        "mean_abs_log_power_change_p95_boot_upper": 0.0067223198227732185,
+        "estimation_error_block_count": 25,
+        "estimation_error_block_mean_sd": 0.9545357253369559
+      },
+      "25": {
+        "nonoverlap_blocks": 21,
+        "mean_abs_log_power_change_p95_boot_upper": 0.00669316493897211,
+        "estimation_error_block_count": 20,
+        "estimation_error_block_mean_sd": 0.9018564438258222
+      },
+      "50": {
+        "nonoverlap_blocks": 11,
+        "mean_abs_log_power_change_p95_boot_upper": 0.006782884879545732,
+        "estimation_error_block_count": 10,
+        "estimation_error_block_mean_sd": 0.6964523457619985
+      }
+    },
+    "dichasus-0c55": {
+      "5": {
+        "nonoverlap_blocks": 47,
+        "mean_abs_log_power_change_p95_boot_upper": 0.09455723661411919,
+        "estimation_error_block_count": 43,
+        "estimation_error_block_mean_sd": 0.9009276994223305
+      },
+      "10": {
+        "nonoverlap_blocks": 24,
+        "mean_abs_log_power_change_p95_boot_upper": 0.09391064499415656,
+        "estimation_error_block_count": 22,
+        "estimation_error_block_mean_sd": 0.7431350483562104
+      },
+      "20": {
+        "nonoverlap_blocks": 12,
+        "mean_abs_log_power_change_p95_boot_upper": 0.10248216140544276,
+        "estimation_error_block_count": 11,
+        "estimation_error_block_mean_sd": 0.6978901382763474
+      },
+      "25": {
+        "nonoverlap_blocks": 10,
+        "mean_abs_log_power_change_p95_boot_upper": 0.10061295919418334,
+        "estimation_error_block_count": 9,
+        "estimation_error_block_mean_sd": 0.5363826980009101
+      },
+      "50": {
+        "nonoverlap_blocks": 5,
+        "mean_abs_log_power_change_p95_boot_upper": 0.10001466808647945,
+        "estimation_error_block_count": 5,
+        "estimation_error_block_mean_sd": 0.46728715075435523
+      }
+    },
+    "dichasus-0c56": {
+      "5": {
+        "nonoverlap_blocks": 100,
+        "mean_abs_log_power_change_p95_boot_upper": 0.023337278587202873,
+        "estimation_error_block_count": 96,
+        "estimation_error_block_mean_sd": 2.32897675513328
+      },
+      "10": {
+        "nonoverlap_blocks": 50,
+        "mean_abs_log_power_change_p95_boot_upper": 0.023734173929397435,
+        "estimation_error_block_count": 48,
+        "estimation_error_block_mean_sd": 1.9029013790803706
+      },
+      "20": {
+        "nonoverlap_blocks": 25,
+        "mean_abs_log_power_change_p95_boot_upper": 0.023520415687561035,
+        "estimation_error_block_count": 24,
+        "estimation_error_block_mean_sd": 1.5891892543350903
+      },
+      "25": {
+        "nonoverlap_blocks": 20,
+        "mean_abs_log_power_change_p95_boot_upper": 0.023591528717164068,
+        "estimation_error_block_count": 20,
+        "estimation_error_block_mean_sd": 1.5902844310165178
+      },
+      "50": {
+        "nonoverlap_blocks": 10,
+        "mean_abs_log_power_change_p95_boot_upper": 0.02306937208175659,
+        "estimation_error_block_count": 10,
+        "estimation_error_block_mean_sd": 1.2204123470229837
+      }
+    },
+    "dichasus-0c57": {
+      "5": {
+        "nonoverlap_blocks": 108,
+        "mean_abs_log_power_change_p95_boot_upper": 0.09670295648000858,
+        "estimation_error_block_count": 105,
+        "estimation_error_block_mean_sd": 1.3568816899141996
+      },
+      "10": {
+        "nonoverlap_blocks": 54,
+        "mean_abs_log_power_change_p95_boot_upper": 0.1027298922671212,
+        "estimation_error_block_count": 53,
+        "estimation_error_block_mean_sd": 1.164655852623115
+      },
+      "20": {
+        "nonoverlap_blocks": 27,
+        "mean_abs_log_power_change_p95_boot_upper": 0.10247967711201421,
+        "estimation_error_block_count": 27,
+        "estimation_error_block_mean_sd": 1.0161479021309285
+      },
+      "25": {
+        "nonoverlap_blocks": 22,
+        "mean_abs_log_power_change_p95_boot_upper": 0.1088244660375835,
+        "estimation_error_block_count": 21,
+        "estimation_error_block_mean_sd": 0.9735360399490672
+      },
+      "50": {
+        "nonoverlap_blocks": 11,
+        "mean_abs_log_power_change_p95_boot_upper": 0.11151461333698696,
+        "estimation_error_block_count": 11,
+        "estimation_error_block_mean_sd": 0.8715882409951006
+      }
+    },
+    "dichasus-0c58": {
+      "5": {
+        "nonoverlap_blocks": 78,
+        "mean_abs_log_power_change_p95_boot_upper": 0.002935107556909535,
+        "estimation_error_block_count": 74,
+        "estimation_error_block_mean_sd": 4.181001102365818
+      },
+      "10": {
+        "nonoverlap_blocks": 39,
+        "mean_abs_log_power_change_p95_boot_upper": 0.002933139622825937,
+        "estimation_error_block_count": 37,
+        "estimation_error_block_mean_sd": 3.7259867922057874
+      },
+      "20": {
+        "nonoverlap_blocks": 20,
+        "mean_abs_log_power_change_p95_boot_upper": 0.0029218934400284547,
+        "estimation_error_block_count": 19,
+        "estimation_error_block_mean_sd": 2.7655141751353014
+      },
+      "25": {
+        "nonoverlap_blocks": 16,
+        "mean_abs_log_power_change_p95_boot_upper": 0.0029448413179247964,
+        "estimation_error_block_count": 15,
+        "estimation_error_block_mean_sd": 2.7542773372626552
+      },
+      "50": {
+        "nonoverlap_blocks": 8,
+        "mean_abs_log_power_change_p95_boot_upper": 0.00291620809654312,
+        "estimation_error_block_count": 8,
+        "estimation_error_block_mean_sd": 2.3781212716872306
+      }
+    },
+    "dichasus-0c59": {
+      "5": {
+        "nonoverlap_blocks": 71,
+        "mean_abs_log_power_change_p95_boot_upper": 0.07694697198221238,
+        "estimation_error_block_count": 67,
+        "estimation_error_block_mean_sd": 1.5566544569781446
+      },
+      "10": {
+        "nonoverlap_blocks": 36,
+        "mean_abs_log_power_change_p95_boot_upper": 0.07799717016032828,
+        "estimation_error_block_count": 34,
+        "estimation_error_block_mean_sd": 1.3694414500185057
+      },
+      "20": {
+        "nonoverlap_blocks": 18,
+        "mean_abs_log_power_change_p95_boot_upper": 0.07977266001836054,
+        "estimation_error_block_count": 17,
+        "estimation_error_block_mean_sd": 1.1892803176177273
+      },
+      "25": {
+        "nonoverlap_blocks": 15,
+        "mean_abs_log_power_change_p95_boot_upper": 0.08191585377003513,
+        "estimation_error_block_count": 14,
+        "estimation_error_block_mean_sd": 1.1218071460653598
+      },
+      "50": {
+        "nonoverlap_blocks": 8,
+        "mean_abs_log_power_change_p95_boot_upper": 0.08380941741652304,
+        "estimation_error_block_count": 7,
+        "estimation_error_block_mean_sd": 0.7336505191492648
+      }
+    },
+    "dichasus-0c5a": {
+      "5": {
+        "nonoverlap_blocks": 71,
+        "mean_abs_log_power_change_p95_boot_upper": 0.018804805105755284,
+        "estimation_error_block_count": 67,
+        "estimation_error_block_mean_sd": 1.181674297741848
+      },
+      "10": {
+        "nonoverlap_blocks": 36,
+        "mean_abs_log_power_change_p95_boot_upper": 0.018622846302800398,
+        "estimation_error_block_count": 34,
+        "estimation_error_block_mean_sd": 1.1006837102477272
+      },
+      "20": {
+        "nonoverlap_blocks": 18,
+        "mean_abs_log_power_change_p95_boot_upper": 0.019850550937113746,
+        "estimation_error_block_count": 17,
+        "estimation_error_block_mean_sd": 0.9871356903608876
+      },
+      "25": {
+        "nonoverlap_blocks": 15,
+        "mean_abs_log_power_change_p95_boot_upper": 0.01818166729394688,
+        "estimation_error_block_count": 14,
+        "estimation_error_block_mean_sd": 0.9965291274242426
+      },
+      "50": {
+        "nonoverlap_blocks": 8,
+        "mean_abs_log_power_change_p95_boot_upper": 0.01710042396149078,
+        "estimation_error_block_count": 7,
+        "estimation_error_block_mean_sd": 0.7730821480975101
+      }
+    },
+    "dichasus-0c5b": {
+      "5": {
+        "nonoverlap_blocks": 242,
+        "mean_abs_log_power_change_p95_boot_upper": 0.06076358646893304,
+        "estimation_error_block_count": 239,
+        "estimation_error_block_mean_sd": 1.670712399820973
+      },
+      "10": {
+        "nonoverlap_blocks": 121,
+        "mean_abs_log_power_change_p95_boot_upper": 0.06322414484891024,
+        "estimation_error_block_count": 120,
+        "estimation_error_block_mean_sd": 1.3573102223443718
+      },
+      "20": {
+        "nonoverlap_blocks": 61,
+        "mean_abs_log_power_change_p95_boot_upper": 0.06715456666516068,
+        "estimation_error_block_count": 60,
+        "estimation_error_block_mean_sd": 1.1024957241880982
+      },
+      "25": {
+        "nonoverlap_blocks": 49,
+        "mean_abs_log_power_change_p95_boot_upper": 0.06719019022615805,
+        "estimation_error_block_count": 48,
+        "estimation_error_block_mean_sd": 1.082295124747424
+      },
+      "50": {
+        "nonoverlap_blocks": 25,
+        "mean_abs_log_power_change_p95_boot_upper": 0.07379721287546079,
+        "estimation_error_block_count": 24,
+        "estimation_error_block_mean_sd": 0.9668841976961751
+      }
+    },
+    "dichasus-0c5c": {
+      "5": {
+        "nonoverlap_blocks": 245,
+        "mean_abs_log_power_change_p95_boot_upper": 0.05210137685563743,
+        "estimation_error_block_count": 241,
+        "estimation_error_block_mean_sd": 1.756383483056882
+      },
+      "10": {
+        "nonoverlap_blocks": 123,
+        "mean_abs_log_power_change_p95_boot_upper": 0.05324865258913983,
+        "estimation_error_block_count": 121,
+        "estimation_error_block_mean_sd": 1.4501831355119483
+      },
+      "20": {
+        "nonoverlap_blocks": 62,
+        "mean_abs_log_power_change_p95_boot_upper": 0.056319278044513324,
+        "estimation_error_block_count": 61,
+        "estimation_error_block_mean_sd": 1.2093034597762868
+      },
+      "25": {
+        "nonoverlap_blocks": 49,
+        "mean_abs_log_power_change_p95_boot_upper": 0.05662056172623926,
+        "estimation_error_block_count": 49,
+        "estimation_error_block_mean_sd": 1.112642792100216
+      },
+      "50": {
+        "nonoverlap_blocks": 25,
+        "mean_abs_log_power_change_p95_boot_upper": 0.059702875824879896,
+        "estimation_error_block_count": 25,
+        "estimation_error_block_mean_sd": 0.8265644514961752
+      }
+    }
+  },
+  "block_bootstrap_replicates": 2000,
+  "block_bootstrap_seed": 20261219
+}

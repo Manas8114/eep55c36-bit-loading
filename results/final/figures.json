@@ -1,0 +1,13 @@
+{
+  "fig1_example.png": "representative example",
+  "fig2_main_comparison.png": "overall performance comparison",
+  "fig3_scaling.png": "complexity / scaling check",
+  "fig4_stress_budget.png": "stress: failure case (tiny budget)",
+  "fig5_stress_calibration.png": "stress: estimated-g model validity",
+  "fig6_margin_sweep.png": "margin x pilots sweep (pooled vs smooth estimator)",
+  "fig7_noise_spectra.png": "colored noise spectra and subcarrier gain estimation errors",
+  "fig8_threshold_convergence.png": "dual bisection convergence on log(theta) and energy gap",
+  "fig10_rational_ties.png": "arbitrary-precision rational arithmetic tie-check distribution",
+  "fig9_rate_energy.png": "convex rate-energy profile across allocation paradigms",
+  "fig11_operating_region.png": "operating-region crossover (N x rho) and N=16384 B/bmax invariance"
+}

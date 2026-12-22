@@ -1,0 +1,230 @@
+== validate_dataset.py ==
+{
+  "source_file": "C:\\Users\\msgok\\OneDrive\\Desktop\\Project\\research 09-11\\eep55c36-bit-loading-main\\data\\dichasus\\dichasus-0c5b.tfrecords",
+  "source_bytes": 318046141,
+  "source_sha256": "263d0a77696727c9ff973090d2c74e085dc34171876c1eeb05533eb5ebe3d082",
+  "spec_sha256": "499a9468992a7ecd5712c7fa9c079e37297038f0c717db36275a10aa57a8cc52",
+  "dataset_id": "dichasus-0c5x",
+  "carrier_hz": 1272000000,
+  "bandwidth_hz": 50000000.0,
+  "record_count": 1211,
+  "valid_records": 1211,
+  "exact_duplicate_csi_records": 0,
+  "missing_or_malformed_records": [],
+  "features_per_record": {
+    "feature:csi": 1211,
+    "feature:stddev-gnss": 1211,
+    "feature:snr": 1211,
+    "feature:pos-gnss": 1211,
+    "feature:cfo": 1211,
+    "feature:time": 1211
+  },
+  "csi_shapes": {
+    "(32, 1024, 2)": 1211
+  },
+  "timestamp_min_s": 1616.1839599609375,
+  "timestamp_max_s": 1696.6800537109375,
+  "timestamp_strictly_increasing": false,
+  "metadata_warnings": [
+    "The GNSS coordinates in this dataset may be inaccurate (several meters of drift), regardless of the reported standard deviations. They are suitable for visualization purposes, but not for localization experiments.",
+    "In particular, do not rely on the GNSS height coordinate, it is inaccurate. You can assume a constant transmitter height of 543.21m above sea level."
+  ],
+  "checksum_validation": "all TFRecord length and payload CRC32C checks passed"
+}
+feature summary {'frame': 0, 'time_s': 1696.583984375, 'lat': 48.74709482224021, 'lon': 9.105403094534019, 'height_m': 513.6228229381124, 'gnss_std_mean_m': 0.04206666722893715, 'snr_median_db': 15.69434928894043, 'snr_min_db': 9.8356294631958, 'snr_max_db': 19.736186981201172, 'csi_power_median': 13.661829948425293, 'csi_power_ant0': 20.965484619140625, 'cfo_median_hz': -4620.06884765625, 'csi_sha256': 'f3872db0a664002e11c13e7f782e1c7641d34e0ae7c94baa8270892f2cf842fb'}
+== run_experiment.py ==
+{
+  "frames": 1211,
+  "movement_start": 330,
+  "static_C_start": 479,
+  "selected_empirical_margin": 0.0,
+  "summary": [
+    {
+      "phase": "static_B",
+      "method": "plugin",
+      "frames": 80,
+      "blocks_25f": 4,
+      "violations": 0,
+      "violation_rate": 0,
+      "block_bootstrap_ci_low": 0.0,
+      "block_bootstrap_ci_high": 0.0,
+      "mean_bits": 7547.8625,
+      "median_bits": 7921.0,
+      "mean_excess_pct": 0.0,
+      "max_excess_pct": 0.0,
+      "mean_utilization_pct": 9.293307288837717
+    },
+    {
+      "phase": "static_B",
+      "method": "fixed_5pct",
+      "frames": 80,
+      "blocks_25f": 4,
+      "violations": 0,
+      "violation_rate": 0,
+      "block_bootstrap_ci_low": 0.0,
+      "block_bootstrap_ci_high": 0.0,
+      "mean_bits": 7474.3375,
+      "median_bits": 7845.5,
+      "mean_excess_pct": 0.0,
+      "max_excess_pct": 0.0,
+      "mean_utilization_pct": 8.827852460019209
+    },
+    {
+      "phase": "static_B",
+      "method": "fixed_16pct",
+      "frames": 80,
+      "blocks_25f": 4,
+      "violations": 0,
+      "violation_rate": 0,
+      "block_bootstrap_ci_low": 0.0,
+      "block_bootstrap_ci_high": 0.0,
+      "mean_bits": 7298.125,
+      "median_bits": 7662.5,
+      "mean_excess_pct": 0.0,
+      "max_excess_pct": 0.0,
+      "mean_utilization_pct": 7.794095373629647
+    },
+    {
+      "phase": "static_B",
+      "method": "empirical_calibrated",
+      "frames": 80,
+      "blocks_25f": 4,
+      "violations": 0,
+      "violation_rate": 0,
+      "block_bootstrap_ci_low": 0.0,
+      "block_bootstrap_ci_high": 0.0,
+      "mean_bits": 7547.8625,
+      "median_bits": 7921.0,
+      "mean_excess_pct": 0.0,
+      "max_excess_pct": 0.0,
+      "mean_utilization_pct": 9.293307288837717
+    },
+    {
+      "phase": "moving_B_to_C",
+      "method": "plugin",
+      "frames": 149,
+      "blocks_25f": 6,
+      "violations": 5,
+      "violation_rate": 0.03355704697986577,
+      "block_bootstrap_ci_low": 0.006711409395973154,
+      "block_bootstrap_ci_high": 0.06040268456375839,
+      "mean_bits": 5523.838926174497,
+      "median_bits": 5379,
+      "mean_excess_pct": 12.989356050938559,
+      "max_excess_pct": 667.6193203527381,
+      "mean_utilization_pct": 22.96174121787635
+    },
+    {
+      "phase": "moving_B_to_C",
+      "method": "fixed_5pct",
+      "frames": 149,
+      "blocks_25f": 6,
+      "violations": 5,
+      "violation_rate": 0.03355704697986577,
+      "block_bootstrap_ci_low": 0.006711409395973154,
+      "block_bootstrap_ci_high": 0.06040268456375839,
+      "mean_bits": 5456.436241610738,
+      "median_bits": 5309,
+      "mean_excess_pct": 12.278082056546552,
+      "max_excess_pct": 627.8341897378947,
+      "mean_utilization_pct": 21.92686561041652
+    },
+    {
+      "phase": "moving_B_to_C",
+      "method": "fixed_16pct",
+      "frames": 149,
+      "blocks_25f": 6,
+      "violations": 5,
+      "violation_rate": 0.03355704697986577,
+      "block_bootstrap_ci_low": 0.006711409395973154,
+      "block_bootstrap_ci_high": 0.06040268456375839,
+      "mean_bits": 5295.953020134229,
+      "median_bits": 5145,
+      "mean_excess_pct": 10.664025382962464,
+      "max_excess_pct": 549.578808360177,
+      "mean_utilization_pct": 19.58693161004814
+    },
+    {
+      "phase": "moving_B_to_C",
+      "method": "empirical_calibrated",
+      "frames": 149,
+      "blocks_25f": 6,
+      "violations": 5,
+      "violation_rate": 0.03355704697986577,
+      "block_bootstrap_ci_low": 0.006711409395973154,
+      "block_bootstrap_ci_high": 0.06040268456375839,
+      "mean_bits": 5523.838926174497,
+      "median_bits": 5379,
+      "mean_excess_pct": 12.989356050938559,
+      "max_excess_pct": 667.6193203527381,
+      "mean_utilization_pct": 22.96174121787635
+    },
+    {
+      "phase": "static_C",
+      "method": "plugin",
+      "frames": 732,
+      "blocks_25f": 30,
+      "violations": 9,
+      "violation_rate": 0.012295081967213115,
+      "block_bootstrap_ci_low": 0.001366120218579235,
+      "block_bootstrap_ci_high": 0.028028137484501905,
+      "mean_bits": 5216.695355191257,
+      "median_bits": 5429.0,
+      "mean_excess_pct": 20.233397507134946,
+      "max_excess_pct": 3547.164646806685,
+      "mean_utilization_pct": 28.316735608719323
+    },
+    {
+      "phase": "static_C",
+      "method": "fixed_5pct",
+      "frames": 732,
+      "blocks_25f": 30,
+      "violations": 9,
+      "violation_rate": 0.012295081967213115,
+      "block_bootstrap_ci_low": 0.001366120218579235,
+      "block_bootstrap_ci_high": 0.028028137484501905,
+      "mean_bits": 5149.9672131147545,
+      "median_bits": 5359.0,
+      "mean_excess_pct": 19.32526837821989,
+      "max_excess_pct": 3414.2126676204107,
+      "mean_utilization_pct": 27.072288555895312
+    },
+    {
+      "phase": "static_C",
+      "method": "fixed_16pct",
+      "frames": 732,
+      "blocks_25f": 30,
+      "violations": 9,
+      "violation_rate": 0.012295081967213115,
+      "block_bootstrap_ci_low": 0.001366120218579235,
+      "block_bootstrap_ci_high": 0.028028137484501905,
+      "mean_bits": 4990.70218579235,
+      "median_bits": 5188.5,
+      "mean_excess_pct": 14.433507545222303,
+      "max_excess_pct": 2587.7942417142813,
+      "mean_utilization_pct": 21.438700823069738
+    },
+    {
+      "phase": "static_C",
+      "method": "empirical_calibrated",
+      "frames": 732,
+      "blocks_25f": 30,
+      "violations": 9,
+      "violation_rate": 0.012295081967213115,
+      "block_bootstrap_ci_low": 0.001366120218579235,
+      "block_bootstrap_ci_high": 0.028028137484501905,
+      "mean_bits": 5216.695355191257,
+      "median_bits": 5429.0,
+      "mean_excess_pct": 20.233397507134946,
+      "max_excess_pct": 3547.164646806685,
+      "mean_utilization_pct": 28.316735608719323
+    }
+  ],
+  "timing_records": 36,
+  "budget_sweep_records": 216
+}
+== make_artifacts.py ==
+== write_report.py ==
+wrote dataset_validation_report.md and FINAL_RESEARCH_REPORT.md
+== verify_outputs.py ==
+PASS: dataset counts, phase totals, row counts, policy summaries, scan/heap agreement, sweeps, figures, report, dashboard

@@ -1,0 +1,17 @@
+{
+  "tones": 1024,
+  "history_window": 20,
+  "energy_budget_proxy": 169665.41844056093,
+  "risk_target_screen": 0.1,
+  "selected_empirical_margin": 0.0,
+  "phase_boundaries_sorted_index": {
+    "movement_start": 330,
+    "static_C_start": 479
+  },
+  "calibration_frames": "static B indices 100-179",
+  "validation_frames": "static B indices 180-249",
+  "heldout_B_frames": "250-329",
+  "movement_frames": "330-478",
+  "static_C_frames": "479-1210",
+  "caveat": "Reported SNR-derived scalar is only a noise proxy; CSI snapshots are not pilots/noise-only measurements; frames are dependent; Bonferroni bound is not valid under temporal dependence."
+}

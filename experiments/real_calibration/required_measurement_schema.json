@@ -1,0 +1,23 @@
+{
+  "purpose": "Required acquisition fields for a genuine held-out risk-calibration study; this is a schema specification, not measurement data.",
+  "records": [
+    "session_id",
+    "position_id",
+    "timestamp_utc",
+    "antenna_id",
+    "subcarrier_id",
+    "pilot_symbol_id",
+    "pilot_transmit_value",
+    "pilot_receive_complex",
+    "noise_only_complex",
+    "reference_channel_complex",
+    "reported_snr_db",
+    "equipment_model",
+    "sampling_rate_hz",
+    "center_frequency_hz",
+    "bandwidth_hz",
+    "environment_notes"
+  ],
+  "split_rule": "Assign entire session_id values to training/calibration, validation, or final test; never split adjacent frames from one session across these cohorts.",
+  "required_conditions": "At least multiple independently recorded sessions and multiple documented positions/channel conditions. Exact sample size must be determined from the desired risk interval width and session-level dependence."
+}
