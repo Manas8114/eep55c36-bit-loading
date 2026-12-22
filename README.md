@@ -1,7 +1,7 @@
 # Discrete bit loading for DMT: linear scan vs priority queue
 
 **EEP55C36 Computational Methods and Algorithms — final project, Track D (Data transmission).**
-Authors: Inderjeet Singh Sukhmani (Trinity College Dublin) · Manas Sharma (University College Dublin) · November 2026
+
 
 ## What this project does
 
