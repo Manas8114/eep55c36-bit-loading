@@ -2,7 +2,6 @@
 
 **EEP55C36 Computational Methods and Algorithms — final project, Track D (Data transmission).**
 
-
 ## What this project does
 
 In discrete multitone (DMT) transmission, *bit loading* decides how many bits each tone carries under a
@@ -47,16 +46,12 @@ initialisation and acceleration steps are not. All data are **synthetic**, and n
 | Submitted results | [`results/final/`](results/final) (`summary.csv`, `raw_runs.csv`, `validation.csv`, `environment.json`, `fig1`–`fig11` PNGs, `figures.json`) |
 | Report (PDF and LaTeX source) | [`report/report.pdf`](report/report.pdf), [`report/report.tex`](report/report.tex) |
 | IEEE Full Paper (Transactions manuscript) | [`report/paper_ieee.pdf`](report/paper_ieee.pdf), [`report/paper_ieee.tex`](report/paper_ieee.tex) |
-| Development log | [`docs/progress.md`](docs/progress.md) |
-| Screenshots of the final run (backup evidence) | [`docs/screenshots/`](docs/screenshots) |
-| Interview / demo notes | [`docs/interview_notes.md`](docs/interview_notes.md) |
 
 ## Tested environment
 
 - **Submitted results:** Windows 11 laptop (build 26300), AMD x86-64 CPU (Family 23 Model 160, 8 logical cores),
   Python 3.14.3, run from the VS Code PowerShell terminal.
   The exact CPU, OS and versions are recorded in `results/final/environment.json`.
-  Terminal screenshots of that run: [`docs/screenshots/`](docs/screenshots).
 - **Unthrottled re-run and improvements hardware:** Windows 11, Intel Core Ultra 9 275HX CPU (24 cores / 24 logical processors, 2.7 GHz base),
   Python 3.13.15, NumPy 2.5.3 (requirements pin; 2.5.4 on test box), matplotlib 3.11.2, pytest 9.1.1 (538 tests passing, `_tie_check.py` 23 expected flags; the frozen 3-page submission quoted 489 at ship time).
   Git-less provenance: unversioned clean directory `eep55c36-bit-loading-main` branched from submitted commit `d67064f`.
@@ -71,9 +66,8 @@ initialisation and acceleration steps are not. All data are **synthetic**, and n
 > **Public Reproducibility Artifacts:** This repository provides single-command seeded reproduction via `run_all.cmd` (or the step commands below) and exposes the exact-rational oracle (`fractions.Fraction`) replay suite `_tie_check.py` plus the full 538-test `pytest` contract as standalone public verification artifacts.
 
 ```bash
-git clone https://github.com/ijsukhmani13-star/eep55c36-bit-loading.git
+git clone https://github.com/Manas8114/eep55c36-bit-loading.git
 cd eep55c36-bit-loading
-git checkout v1.0-submission
 python -m venv .venv
 source .venv/bin/activate          # Windows PowerShell: .venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
@@ -162,7 +156,7 @@ calibration. The posterior assumes the repository's Gaussian tap model and a fix
 `--true-delay-decay` to measure a channel-model shift and `--noise-color-db` for colored-noise stress. SciPy is
 needed for `--milp-benchmark` and the simultaneous exact-binomial margin-calibration runner. Keep the validation and test cohorts separate, and freeze method settings before
 evaluating the test cohort. See [`docs/robust_loading.md`](docs/robust_loading.md) and
-[`docs/research_roadmap.md`](docs/research_roadmap.md), [`docs/model_note.md`](docs/model_note.md), and [`docs/literature_review.md`](docs/literature_review.md) for the research question, formal estimand, protocol, evidence, and preliminary prior-work map. A focused paper draft is in [`report/robust_loading_study.md`](report/robust_loading_study.md). The split-cohort calibration runner records its selected margin, candidate curve, raw cases, independent validation summaries, and environment under `results/margin_calibration/`. The CRC, simultaneous-bound, and SNR-envelope methods have separate results under `results/crc_margin_calibration/`, `results/simultaneous_margin_calibration/`, and `results/snr_envelope_calibration/`. Frozen evidence snapshots v1 and v2 are under `results/frozen_synthetic_study_v1/` and `results/frozen_synthetic_study_v2/`.
+[`docs/research_roadmap.md`](docs/research_roadmap.md), [`docs/model_note.md`](docs/model_note.md), and [`docs/literature_review.md`](docs/literature_review.md) for the research question, formal estimand, protocol, evidence, and preliminary prior-work map. A focused paper draft is in [`report/robust_loading_study.md`](report/robust_loading_study.md). The split-cohort calibration runner records its selected margin, candidate curve, raw cases, independent validation summaries, and environment under `results/margin_calibration/`. The CRC, simultaneous-bound, and SNR-envelope methods have separate results under `results/crc_margin_calibration/`, `results/simultaneous_margin_calibration/`, and `results/snr_envelope_calibration/`.
 
 An interactive, plain-language comparison is available at [`report/interactive_project_explainer.html`](report/interactive_project_explainer.html). The measured-channel probe, data provenance, and limitations are documented in [`docs/measured_csi_probe.md`](docs/measured_csi_probe.md); run it with `python run_measured_csi_probe.py` after obtaining the CC BY 4.0 DICHASUS 0c53 data in `data/measured/dichasus-0c53/`.
 
@@ -187,6 +181,6 @@ statement in the report.
 
 ## Final measured-channel audit update
 
-The recording-aware study is documented in [experiments/final_research_study/](experiments/final_research_study/README.md). It analyzes the ten locally available measured DICHASUS 0c5x recordings from one campaign and uses CSI/SNR-derived proxy outcomes. It does not establish physical link-safety or cross-campaign generalization. See the [independent audit](FINAL_INDEPENDENT_RESEARCH_AUDIT.md), [claims register](FINAL_RESEARCH_CLAIMS_REGISTER.md), and [manuscript package](paper/final_manuscript/README.md).
+The recording-aware study is documented in [experiments/final_research_study/](experiments/final_research_study/README.md). It analyzes the ten locally available measured DICHASUS 0c5x recordings from one campaign and uses CSI/SNR-derived proxy outcomes. It does not establish physical link-safety or cross-campaign generalization. See the [claims register](FINAL_RESEARCH_CLAIMS_REGISTER.md) and [manuscript package](paper/final_manuscript/README.md).
 
 For portable verification, use [run_research.cmd](run_research.cmd); its default path runs tests and read-only result verification. The measured study is not part of the archival `run_all.cmd`. The prior runtime-summary discrepancy and corrected CSV-derived medians are documented in [the runtime erratum](experiments/final_research_study/RUNTIME_SUMMARY_ERRATUM.md). The IEEE conference-style manuscript is compiled and visually inspected as paper/final_manuscript/main.pdf; see its build log for the initial MiKTeX issues and successful direct-pdflatex build.
